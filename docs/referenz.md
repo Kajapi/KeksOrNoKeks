@@ -12,6 +12,7 @@ Automatisch erstellt mit `ruby scripts/docs.rb`. Änderungen bitte in den Quelld
 | [postgres](../n8n/compose.yaml) | `postgres:17-alpine` | intern |
 | [n8n](../n8n/compose.yaml) | `docker.n8n.io/n8nio/n8n:latest` | intern |
 | [traefik](../traefik/compose.yaml) | `traefik:v3` | 80:80, 443:443 |
+| [website](../website/compose.yaml) | `nginx:stable-alpine` | intern |
 
 ## Einstellungen
 
@@ -24,6 +25,6 @@ Die Compose-Projekte verwenden folgende Variablen aus der lokalen `.env`.
 - `POSTGRES_PASSWORD`
 - `SITE_HOST`
 
-## Öffentlicher Webhook
+## Passwortgeschützter Webhook
 
 Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben durchschnittlich 10 Anfragen pro 1m mit einer kurzfristigen Spitze von 3 Anfragen. Der Anfrageinhalt darf höchstens 1024 Byte umfassen.

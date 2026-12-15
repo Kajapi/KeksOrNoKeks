@@ -6,7 +6,7 @@ KeksOrNoKeks zeigt am Beispiel von Keksen, wie eine automatisierte Sichtprüfung
 
 **Stand · Aufbauphase** — Die Konfiguration für den Server und der Code für die Bildprüfung liegen vor. Ein vollständiger Test auf dem VPS steht aus. Die interaktive Demo ist noch in Arbeit.
 
-[Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
+[Übergabe](docs/uebergabe.md) · [Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
 
 ## So soll die Demo funktionieren
 
@@ -28,7 +28,8 @@ Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg
 
 | Baustein | Aufgabe | Stand |
 | --- | --- | --- |
-| [Traefik](traefik/dynamic/routes.yaml) | HTTPS, Zugang zum Editor, Begrenzung der Anfragen | Konfiguriert |
+| [Traefik](traefik/dynamic/routes.yaml) | HTTPS, Passwortschutz für Demo und Webhook, IP-Freigabe für Editor | Konfiguriert |
+| [Website](website/compose.yaml) | Roadmap über Nginx hinter Traefik ausliefern | Konfiguriert |
 | [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Konfiguriert |
 | [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | Code vorhanden, trainiertes Modell fehlt |
 

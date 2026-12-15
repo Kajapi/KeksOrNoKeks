@@ -1,0 +1,15 @@
+name: keks-website
+services:
+  website:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./style.css:/usr/share/nginx/html/style.css:ro
+    networks:
+      proxy:
+        aliases: [keks-website]
+networks:
+  proxy:
+    external: true
+    name: keks-proxy

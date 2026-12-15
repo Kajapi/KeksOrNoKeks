@@ -1,11 +1,13 @@
 # KeksOrNoKeks auf Ubuntu 26.04 LTS
 
-Drei Compose-Projekte für einen einzelnen VPS. Traefik nimmt HTTP und HTTPS entgegen und leitet HTTP auf HTTPS um. Seine Routen stehen in `traefik/dynamic/routes.yaml`. Er braucht keinen Zugriff auf den Docker-Socket. Nur n8n hängt an allen drei Netzen.
+Vier Compose-Projekte für einen einzelnen VPS. Traefik nimmt HTTP und HTTPS entgegen und leitet HTTP auf HTTPS um. Seine Routen stehen in `traefik/dynamic/routes.yaml`. Er braucht keinen Zugriff auf den Docker-Socket. Nur n8n hängt an allen drei Netzen.
 
     Internet → Traefik → n8n → PostgreSQL 17 (privates Netz)
                           └─→ classifier:8000 (internes Netz keks-inference)
 
 ## 1. Server vorbereiten
+
+Vor dem Start mit `sudo ss -ltnp '( sport = :80 or sport = :443 )'` prüfen, ob bereits ein Dienst auf den vorgesehenen Ports lauscht. Bei einem Treffer zuerst die [Proxy-Konfiguration der Vorlage](uebergabe.md) klären.
 
 Auf dem frischen Ubuntu die [offizielle Docker-APT-Anleitung](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) einschließlich Repository-Einrichtung verwenden. Danach mit einem Konto mit Docker-Rechten im Projektverzeichnis arbeiten.
 
@@ -30,12 +32,28 @@ Das Skript erzeugt zwei zufällige Geheimnisse und überschreibt keine vorhanden
 
 | Feld | Beispiel | Verwendung |
 |---|---|---|
-| SITE_HOST | keks.example.org | Spätere Website und öffentlicher Webhook |
+| SITE_HOST | keks.example.org | Geschützte Website und Webhook |
 | EDITOR_HOST | flow.example.org | n8n-Verwaltung, anderer Hostname |
 | ADMIN_CIDR | 203.0.113.42/32 | Eigene öffentliche Client-IP, bei IPv6 /128 |
 | ACME_EMAIL | admin@example.org | Let's Encrypt |
 
 Hostnamen ohne Protokoll und Pfad eintragen. Bei einem IP-Wechsel ADMIN_CIDR per SSH aktualisieren und `sh stack traefik up -d` ausführen. Die Freigabe gilt für den gesamten Editor-Host. Die Beispiel-IP ist für Dokumentation reserviert.
+
+### Zugang zur Demo einrichten
+
+Auf dem VPS im Projektordner als derselbe Benutzer ausführen, der die Compose-Projekte startet. Einen eigenen Benutzernamen wählen oder `demo` verwenden. Ein langes, zufällig erzeugtes Passwort im Passwortmanager speichern und erst bei der verdeckten Eingabe eingeben.
+
+~~~sh
+sudo apt install apache2-utils
+install -d -m 700 secrets
+(umask 077; touch secrets/demo.htpasswd)
+chmod 600 secrets/demo.htpasswd
+htpasswd -B -C 10 secrets/demo.htpasswd demo
+~~~
+
+Die Datei enthält bcrypt-Hashes und bleibt außerhalb von Git. Für weitere Personen den letzten Befehl mit anderem Namen ausführen. Für einen Passwortwechsel denselben Namen verwenden. Nach jeder Änderung am laufenden System mit `sh stack traefik up -d --force-recreate` die Datei erneut einbinden. Bei einem bereits bestehenden Setup den Proxy vor der Umstellung stoppen und nach der Konfiguration neu erstellen.
+
+Traefik fordert über HTTPS eine [HTTP-Basic-Anmeldung](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/) für die gesamte Website und den Demo-Webhook. Die Zugangsdaten werden vor der Weiterleitung entfernt. Browser können die Anmeldung behalten. Auf gemeinsam genutzten Geräten ein privates Fenster verwenden und danach alle privaten Fenster schließen. Der n8n-Editor behält seine eigene IP-Beschränkung und Anmeldung.
 
 ## 3. Grundsystem ohne Modell starten
 
@@ -46,7 +64,21 @@ sh stack n8n ps
 sh stack traefik logs --tail 60
 ~~~
 
-`check` prüft die drei Compose-Dateien. `up` legt die gemeinsamen Netze an und startet Postgres, n8n und Traefik. Im Browser den Editor-Host über HTTPS aufrufen und das Besitzerkonto anlegen. Bei 403 die öffentliche Client-IP und die verwendete IP-Version prüfen. Auf dem Website-Host ist bis zur Einrichtung der Website bei GET / ein 404 zu erwarten.
+`check` prüft die vier Compose-Dateien. `up` legt die gemeinsamen Netze an und startet Postgres, n8n, die Website und Traefik. Im Browser den Editor-Host über HTTPS aufrufen und das Besitzerkonto anlegen. Bei 403 die öffentliche Client-IP und die verwendete IP-Version prüfen. Auf dem Website-Host erscheint die Passwortabfrage des Browsers. Nach erfolgreicher Anmeldung erscheint die Roadmap.
+
+### Zugriff nach dem Start prüfen
+
+Den Beispielhost ersetzen. Die ersten drei Aufrufe müssen jeweils HTTP 401 liefern. Beim letzten Aufruf fragt curl nach dem Passwort und sollte anschließend HTTP 200 melden.
+
+~~~sh
+site=https://keks.example.org
+curl -I "$site/"
+curl -I "$site/style.css"
+curl -i -X POST "$site/webhook/keks"
+curl -I -u demo "$site/"
+~~~
+
+Diese Prüfung gilt für die über Traefik bereitgestellte Website. Eine lokale Dateivorschau oder ein separater Webserver umgeht Traefik und darf nicht öffentlich erreichbar sein.
 
 ## 4. CPU-Modell ergänzen
 
@@ -81,7 +113,7 @@ Erwartet wird HTTP 200 mit beispielsweise `{"label":"Keks","confidence":0.93}`. 
 4. Im If-Knoten die Konfidenz vergleichen. Nur bei Unsicherheit das Originalbild an den externen Dienst geben. Den Schwellwert anhand von Testfotos bestimmen. Modellfehler separat behandeln.
 5. Über Respond to Webhook antworten. Für den Prüfverlauf später eine eigene Tabelle vorsehen. n8n-Ausführungsdaten werden zeitlich begrenzt aufbewahrt.
 
-Traefik lässt öffentlich auf dem Website-Host nur den genannten POST mit maximal 1024 Byte zu. Pro Quell-IP gelten im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Das begrenzt die Kosten nicht zuverlässig. Vor Aktivierung der externen API ein globales Aufruflimit im Workflow ergänzen. Für die spätere Website einen eigenen Router mit niedrigerer Priorität als 1000 einrichten.
+Traefik lässt auf dem Website-Host nach Anmeldung den genannten POST mit maximal 1024 Byte zu. Pro Quell-IP gelten im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Das begrenzt die Kosten nicht zuverlässig. Vor Aktivierung der externen API ein globales Aufruflimit im Workflow ergänzen.
 
 ## Betrieb
 

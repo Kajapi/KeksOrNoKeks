@@ -13,6 +13,14 @@ Dir['*/compose.yaml'].sort.each do |path|
   end
 end
 routes = YAML.safe_load(File.read('traefik/dynamic/routes.yaml')).fetch('http')
+# Keine öffentliche Demo-Route darf die Anmeldung umgehen.
+%w[website inspect].each do |name|
+  router = routes.fetch('routers').fetch(name)
+  abort "HTTPS oder Anmeldung fehlt bei #{name}" unless router['tls'] &&
+    router['entryPoints'] == ['websecure'] && router.fetch('middlewares').include?('demoAuth')
+end
+auth = routes.fetch('middlewares').fetch('demoAuth').fetch('basicAuth')
+abort 'Passwortschutz prüfen' unless auth['usersFile'] == '/run/secrets/demo.htpasswd' && auth['removeHeader'] == true
 limit = routes.fetch('middlewares').fetch('limit').fetch('rateLimit')
 size = routes['middlewares']['small'].fetch('buffering').fetch('maxRequestBodyBytes')
 body = <<~MD
@@ -34,7 +42,7 @@ body = <<~MD
 
   #{keys.uniq.sort.map { |key| "- `#{key}`" }.join("\n")}
 
-  ## Öffentlicher Webhook
+  ## Passwortgeschützter Webhook
 
   Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben durchschnittlich #{limit.fetch('average')} Anfragen pro #{limit.fetch('period')} mit einer kurzfristigen Spitze von #{limit.fetch('burst')} Anfragen. Der Anfrageinhalt darf höchstens #{size} Byte umfassen.
 MD

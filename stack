@@ -8,21 +8,26 @@ compose() {
 }
 case "${1:-}" in
   check|up)
-    for project in traefik n8n model; do
+    for project in traefik n8n website model; do
       compose "$project" config --quiet
     done
     if [ "$1" = up ]; then
+      if [ ! -s secrets/demo.htpasswd ]; then
+        echo 'Passwortdatei fehlt oder ist leer. Siehe docs/installation.md.' >&2
+        exit 1
+      fi
       docker network inspect keks-proxy >/dev/null 2>&1 || docker network create keks-proxy
       docker network inspect keks-inference >/dev/null 2>&1 || docker network create --internal keks-inference
       test "$(docker network inspect -f '{{.Internal}}' keks-inference)" = true
       compose n8n up -d
+      compose website up -d
       compose traefik up -d
     fi
     ;;
-  traefik|n8n|model)
+  traefik|n8n|website|model)
     project=$1
     shift
     compose "$project" "$@"
     ;;
-  *) echo 'sh stack check | up | {traefik|n8n|model} COMPOSE-ARGUMENTE' >&2; exit 1 ;;
+  *) echo 'sh stack check | up | {traefik|n8n|website|model} COMPOSE-ARGUMENTE' >&2; exit 1 ;;
 esac

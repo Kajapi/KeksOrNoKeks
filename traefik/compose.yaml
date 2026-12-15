@@ -22,6 +22,12 @@ services:
     volumes:
       - ./dynamic:/etc/traefik/dynamic:ro
       - certificates:/acme
+      - type: bind
+        source: ../secrets/demo.htpasswd
+        target: /run/secrets/demo.htpasswd
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [proxy]
 networks:
   proxy:
