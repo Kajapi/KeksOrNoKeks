@@ -1,0 +1,26 @@
+name: Dokumentation und Compose
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Referenz und interne Links prüfen
+        run: ruby scripts/docs.rb --check
+      - name: Compose mit Testwerten prüfen
+        env:
+          SITE_HOST: keks.example.org
+          EDITOR_HOST: flow.example.org
+          ADMIN_CIDR: 192.0.2.1/32
+          ACME_EMAIL: admin@example.org
+        run: |
+          sh init.sh
+          sh stack check

@@ -1,0 +1,22 @@
+name: keks-model
+services:
+  classifier:
+    build: ./app
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 768m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./export:/export:ro
+    networks: [inference]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  inference:
+    external: true
+    name: keks-inference

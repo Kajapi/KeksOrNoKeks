@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+compose() {
+  project=$1
+  shift
+  docker compose --env-file .env -f "$project/compose.yaml" "$@"
+}
+case "${1:-}" in
+  check|up)
+    for project in traefik n8n model; do
+      compose "$project" config --quiet
+    done
+    if [ "$1" = up ]; then
+      docker network inspect keks-proxy >/dev/null 2>&1 || docker network create keks-proxy
+      docker network inspect keks-inference >/dev/null 2>&1 || docker network create --internal keks-inference
+      test "$(docker network inspect -f '{{.Internal}}' keks-inference)" = true
+      compose n8n up -d
+      compose traefik up -d
+    fi
+    ;;
+  traefik|n8n|model)
+    project=$1
+    shift
+    compose "$project" "$@"
+    ;;
+  *) echo 'sh stack check | up | {traefik|n8n|model} COMPOSE-ARGUMENTE' >&2; exit 1 ;;
+esac

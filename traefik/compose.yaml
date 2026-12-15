@@ -1,0 +1,31 @@
+name: keks-proxy
+services:
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+      EDITOR_HOST: ${EDITOR_HOST:?}
+      ADMIN_CIDR: ${ADMIN_CIDR:?}
+    command:
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?}
+      - --certificatesresolvers.le.acme.storage=/acme/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    volumes:
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - certificates:/acme
+    networks: [proxy]
+networks:
+  proxy:
+    external: true
+    name: keks-proxy
+volumes:
+  certificates:

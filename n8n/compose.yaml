@@ -1,0 +1,60 @@
+name: keks-workflow
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: n8n
+      POSTGRES_DB: n8n
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "n8n", "-d", "n8n"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD:?}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?}
+      N8N_HOST: ${EDITOR_HOST:?}
+      N8N_PROTOCOL: https
+      N8N_EDITOR_BASE_URL: https://${EDITOR_HOST:?}/
+      WEBHOOK_URL: https://${SITE_HOST:?}/
+      N8N_PROXY_HOPS: "1"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_RESTRICT_FILE_ACCESS_TO: /gallery
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+      EXECUTIONS_DATA_MAX_AGE: "168"
+    volumes:
+      - state:/home/node/.n8n
+      - ../gallery:/gallery:ro
+    networks:
+      proxy:
+        aliases: [keks-n8n]
+      db: {}
+      inference: {}
+networks:
+  proxy:
+    external: true
+    name: keks-proxy
+  db:
+    internal: true
+  inference:
+    external: true
+    name: keks-inference
+volumes:
+  database:
+  state:

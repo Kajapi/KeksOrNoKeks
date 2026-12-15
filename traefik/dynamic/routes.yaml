@@ -1,0 +1,32 @@
+http:
+  routers:
+    editor:
+      rule: 'Host(`{{ env "EDITOR_HOST" }}`)'
+      entryPoints: [websecure]
+      middlewares: [admin]
+      service: workflow
+      tls: {certResolver: le}
+    inspect:
+      rule: 'Host(`{{ env "SITE_HOST" }}`) && Path(`/webhook/keks`) && Method(`POST`)'
+      priority: 1000
+      entryPoints: [websecure]
+      middlewares: [limit, small]
+      service: workflow
+      tls: {certResolver: le}
+  middlewares:
+    admin:
+      ipAllowList:
+        sourceRange: ['{{ env "ADMIN_CIDR" }}']
+    limit:
+      rateLimit:
+        average: 10
+        period: 1m
+        burst: 3
+    small:
+      buffering:
+        maxRequestBodyBytes: 1024
+  services:
+    workflow:
+      loadBalancer:
+        servers:
+          - url: http://keks-n8n:5678

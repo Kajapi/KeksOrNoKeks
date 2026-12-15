@@ -1,0 +1,13 @@
+.env
+gallery/*
+!gallery/.gitkeep
+model/export/*
+!model/export/.gitkeep
+__pycache__/
+.DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql
+*.dump
