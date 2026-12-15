@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:auto;width:min(90%,1020px);background:#fffbf3;color:#292036;font:17px/1.55 system-ui,sans-serif;padding-bottom:5rem}
+header,header strong,.hero{display:flex;align-items:center;justify-content:space-between}
+header{height:80px;border-bottom:1px solid #dcd5cf;font-size:15px}
+header strong{gap:8px;font-size:19px;letter-spacing:-.7px}
+header span{font-size:30px;color:#6842ba}
+a{color:#6035ac;text-underline-offset:6px;font-weight:650}
+.hero{padding:60px 0;gap:24px}
+h1{font: bold clamp(54px,8vw,98px)/1 Georgia,serif;letter-spacing:-.06em;margin:0}
+.hero p{max-width:560px;margin:20px 0 0;font-size:clamp(17px,2vw,21px)}
+svg{width:32%;flex:none}
+section{display:grid;grid-template-columns:24% 1fr;border-top:1px solid #cdc5c0}
+h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:33px 0;align-self:start}
+h2:before{content:"";width:12px;height:12px;border-radius:50%;background:#7455cd}
+section:nth-of-type(2) h2:before{background:#ee942f}
+section:last-child h2:before{background:transparent;border:2px solid #908895;width:9px;height:9px}
+details+details{border-top:1px solid #ded8d2}
+summary{cursor:pointer;list-style:none;padding:28px 54px 28px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:2px;top:30px;border-radius:50%;background:#eee8fb;color:#492887;width:36px;text-align:center;font:26px/36px system-ui}
+details[open] summary:after{content:"−";background:#523290;color:white}
+summary:hover b{color:#6642ac}
+b{display:block;font-size:clamp(21px,2.4vw,26px);letter-spacing:-.035em;line-height:1.35;margin-bottom:8px}
+summary span{color:#584f5a}
+details p{background:#f1edfc;margin:-6px 0 28px;padding:18px 22px;border-radius:12px}
+@media(max-width:700px){
+section{display:block}
+h2{margin:22px 0 0;font-size:14px}
+summary{padding:15px 44px 22px 0}
+summary:after{top:15px}
+.hero{display:block;position:relative;padding:38px 0}
+svg{position:absolute;right:0;top:38px;width:24%}
+body{font-size:16px}
+header{height:64px}
+}
+@media(max-width:390px){svg{display:none}}

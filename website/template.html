@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap · KeksOrNoKeks</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><span>✳</span> KeksOrNoKeks</strong><a href="#roadmap" aria-current="page">Roadmap</a></header>
+<main id="roadmap">
+<div class="hero">
+<div><h1>Roadmap</h1><p><%= intro %></p></div>
+<svg viewBox="0 0 320 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+<path d="M12 128C81 184 90 2 153 38S228 204 305 105" stroke-dasharray="4 9" stroke-width="2"/>
+<g transform="rotate(-16 92 94)">
+<circle cx="92" cy="99" r="52" fill="currentColor"/>
+<circle cx="92" cy="93" r="52" fill="#ffb562"/>
+<path d="M55 91Q57 65 88 55" stroke="#ffe2a2" stroke-width="6"/>
+<g fill="currentColor"><circle cx="88" cy="74" r="6"/><circle cx="65" cy="108" r="5"/><circle cx="119" cy="89" r="7"/><circle cx="99" cy="122" r="5"/><circle cx="91" cy="97" r="3"/></g></g>
+<rect x="177" y="33" width="100" height="100" rx="22" fill="#e1dcff" stroke="none"/>
+<path d="M177 61V45Q177 33 189 33H205M249 33H265Q277 33 277 45V61M177 105V121Q177 133 189 133H205M249 133H265Q277 133 277 121V105"/>
+<path d="M205 84L221 100L251 66" stroke-width="8"/>
+<path d="M42 20v22m-11-11h22M302 50v14m-7-7h14"/>
+</svg>
+</div>
+<% groups.each_with_index do |(status, items), index| %>
+<section><h2><%= status %></h2><div>
+<% items.each do |title, summary, example| %>
+<details<%= ' open' if index.zero? %>>
+<summary><b><%= title %></b><span><%= summary %></span></summary>
+<p><%= example %></p>
+</details>
+<% end %>
+</div></section>
+<% end %>
+</main>
+</html>

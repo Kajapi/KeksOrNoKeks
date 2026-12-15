@@ -43,6 +43,34 @@ if ARGV == ['--check']
 else
   File.write(target, body)
 end
+require 'erb'
+require 'cgi'
+# Die Roadmap verwendet Überschriften und je zwei Absätze pro Meilenstein.
+intro = nil
+groups = []
+File.read('docs/roadmap.md').strip.split(/\n\n+/).each do |block|
+  case block
+  when /^# / then next
+  when /^## / then groups << [CGI.escapeHTML(block[3..]), []]
+  when /^### / then groups.last.last << [CGI.escapeHTML(block[4..])]
+  else
+    if groups.empty?
+      intro = CGI.escapeHTML(block)
+    else
+      groups.last.last.last << CGI.escapeHTML(block)
+    end
+  end
+end
+abort 'Roadmap benötigt Einleitung, Statusgruppen und zwei Absätze je Eintrag.' unless
+  intro && !groups.empty? && groups.all? { |_, items| !items.empty? && items.all? { |item| item.size == 3 } }
+html = ERB.new(File.read('website/template.html')).result(binding)
+page = 'website/index.html'
+if ARGV == ['--check']
+  abort 'Roadmap veraltet. Bitte ruby scripts/docs.rb ausführen.' unless File.exist?(page) && File.read(page) == html
+else
+  File.write(page, html)
+end
+
 Dir['**/*.md'].each do |file|
   File.read(file).scan(/\]\(([^)#\s]+)/).flatten.each do |link|
     next if link.match?(%r{^https?://})

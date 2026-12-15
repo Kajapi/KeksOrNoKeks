@@ -32,11 +32,8 @@ Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg
 | [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Konfiguriert |
 | [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | Code vorhanden, trainiertes Modell fehlt |
 
-## Nächste Meilensteine
+## Roadmap
 
-- [ ] Grundsystem auf dem Ubuntu-VPS starten und HTTPS prüfen.
-- [ ] Modell trainieren, mit unabhängigen Bildern testen und Schwellwert festlegen.
-- [ ] n8n-Workflow mit beiden Entscheidungswegen und Prüfprotokoll bauen.
-- [ ] Galerie mit Drag-and-drop und Ergebnisansicht umsetzen.
+Die [Roadmap](docs/roadmap.md) erklärt, wie wir die Qualität messen wollen und wann ein Mensch die Prüfung übernehmen soll. Für die interaktive Vorschau die [Website](website/index.html) lokal im Browser öffnen. Die Prüfungen selbst sind noch in Entwicklung.
 
 Für den Einstieg genügt das [Grundsystem ohne Modell](docs/installation.md). Die Galerie, Modellgewichte und persönlichen Zugangsdaten bleiben lokal.
