@@ -64,7 +64,7 @@ sh stack n8n ps
 sh stack traefik logs --tail 60
 ~~~
 
-`check` prüft die vier Compose-Dateien. `up` legt die gemeinsamen Netze an und startet Postgres, n8n, die Website und Traefik. Im Browser den Editor-Host über HTTPS aufrufen und das Besitzerkonto anlegen. Bei 403 die öffentliche Client-IP und die verwendete IP-Version prüfen. Auf dem Website-Host erscheint die Passwortabfrage des Browsers. Nach erfolgreicher Anmeldung erscheint die Roadmap.
+`check` prüft die vier Compose-Dateien. `up` legt die gemeinsamen Netze an und startet Postgres, n8n, die Website und Traefik. Im Browser den Editor-Host über HTTPS aufrufen und das Besitzerkonto anlegen. Bei 403 die öffentliche Client-IP und die verwendete IP-Version prüfen. Auf dem Website-Host erscheint die Passwortabfrage des Browsers. Nach erfolgreicher Anmeldung erscheinen die Galerie und die Roadmap. Die Prüfung benötigt den folgenden Workflow.
 
 ### Zugriff nach dem Start prüfen
 
@@ -79,6 +79,19 @@ curl -I -u demo "$site/"
 ~~~
 
 Diese Prüfung gilt für die über Traefik bereitgestellte Website. Eine lokale Dateivorschau oder ein separater Webserver umgeht Traefik und darf nicht öffentlich erreichbar sein.
+
+### Simulation ohne Modell starten
+
+Nach der Einrichtung des n8n-Besitzerkontos den [Workflow](../n8n/simulation.json) einmalig in eine frische Instanz importieren. Bei einer bestehenden Installation vorher auf belegte Workflow-ID und Webhook-Pfade prüfen. Ein erneuter Import mit derselben ID kann lokale Änderungen überschreiben.
+
+~~~sh
+sh stack n8n cp n8n/simulation.json n8n:/tmp/keks-sim.json
+sh stack n8n exec -T n8n n8n import:workflow --input=/tmp/keks-sim.json
+sh stack n8n exec -T n8n n8n publish:workflow --id=KeksDemoSim20261
+sh stack n8n restart n8n
+~~~
+
+Die Galerie verwendet ein KI-generiertes Bild mit sechs Motiven. Beim Klick oder Ablegen erhält n8n nur eine ID. Der Muffin führt zur Direktentscheidung, beim Cracker wechselt das Beispielurteil nach der Zweitmeinung von Keks zu Kein Keks. Beide Wege verwenden feste Daten. Unbekannte IDs liefern HTTP 400. Beim Wechsel auf das echte Modell den vorhandenen Ablauf ersetzen oder deaktivieren, damit der Pfad frei ist.
 
 ## 4. CPU-Modell ergänzen
 

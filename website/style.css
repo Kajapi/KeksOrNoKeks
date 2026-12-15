@@ -34,3 +34,41 @@ body{font-size:16px}
 header{height:64px}
 }
 @media(max-width:390px){svg{display:none}}
+
+/* Bildprüfung */
+nav{display:flex;gap:20px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.intro{margin:38px 0 28px}
+.intro small{font-weight:750;color:#6741ac;letter-spacing:.14em;font-size:12px}
+.intro h1,.roadTitle{font:bold clamp(42px,6.6vw,78px)/1.08 Georgia,serif;letter-spacing:-.05em;margin:10px 0}
+.roadTitle:before{display:none}
+.intro em{color:#6842ba}
+.intro p{margin:0}
+.bench{display:grid;grid-template-columns:1.55fr 1fr;gap:32px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:center}
+button{color:inherit;font:600 14px/1.4 system-ui;background:none;border:0;padding:0;cursor:pointer}
+.tiles button{cursor:grab;overflow-wrap:anywhere}
+.photo{display:block;width:100%;aspect-ratio:1;border-radius:20px;background:url(gallery.png) 0 0 / 300% 200%;margin-bottom:7px;pointer-events:none}
+.tiles button:hover .photo,.tiles button[aria-pressed=true] .photo{outline:3px solid #6944bd;outline-offset:2px}
+#zone{background:#f1edfc;border:2px dashed #9278c9;border-radius:24px;padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;min-height:320px}
+#zone.over{background:#ddd1fc;border-color:#502490}
+#idle svg{position:static;color:#6842ba;width:66px;display:inline;margin-bottom:12px}
+#report .photo{width:88px;margin:0 auto 12px}
+#report p{margin:8px 0}
+#report b{font: bold 36px Georgia,serif}
+#report small{color:#523290;font-weight:bold}
+#reset{border-bottom:1px solid;margin-top:12px;color:#523290}
+.notice{color:#554b5e;font-size:15px;max-width:780px;margin:30px 0 48px}
+#roadmap{border-top:1px solid #cdc5c0}
+@media(max-width:760px){
+.bench{grid-template-columns:1fr;gap:20px}
+.tiles{gap:10px}
+.tiles button{font-size:clamp(10px,2.7vw,14px)}
+.photo{border-radius:14px}
+#zone{min-height:200px;padding:16px}
+.intro{margin:24px 0 20px}
+nav{gap:12px;font-size:13px}
+header strong{font-size:16px;gap:4px}
+.intro h1{font-size:clamp(32px,9vw,54px)}
+}

@@ -6,6 +6,8 @@ services:
     volumes:
       - ./index.html:/usr/share/nginx/html/index.html:ro
       - ./style.css:/usr/share/nginx/html/style.css:ro
+      - ./demo.js:/usr/share/nginx/html/demo.js:ro
+      - ./gallery.png:/usr/share/nginx/html/gallery.png:ro
     networks:
       proxy:
         aliases: [keks-website]

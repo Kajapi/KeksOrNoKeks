@@ -4,11 +4,11 @@
 
 KeksOrNoKeks zeigt am Beispiel von Keksen, wie eine automatisierte Sichtprüfung mit Grenzfällen umgehen kann. Ein Schokokeks ist ein einfacher Test. Bei einem Cracker zeigt sich, ob der Klassifikator die entscheidenden Unterschiede gelernt hat.
 
-**Stand · Aufbauphase** — Die Konfiguration für den Server und der Code für die Bildprüfung liegen vor. Ein vollständiger Test auf dem VPS steht aus. Die interaktive Demo ist noch in Arbeit.
+**Stand · Interaktive Simulation** — Die [geschützte Demo](https://keks.deins.digital/) läuft auf dem VPS. Zieh den Cracker ins Prüffeld, um zu sehen, wie eine zweite Beurteilung das Ergebnis ändert. n8n liefert feste Beispielwerte. Bilderkennung und externe KI-Aufrufe folgen später.
 
 [Übergabe](docs/uebergabe.md) · [Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
 
-## So soll die Demo funktionieren
+## Zielbild für die echte Bildprüfung
 
 Ein Foto aus der Galerie auf das Prüffeld ziehen. Die Website übermittelt die Bild-ID. n8n holt das passende Foto und lässt es auf der CPU klassifizieren. Nur wenn die Konfidenz unter dem gewählten Schwellwert liegt, erhält ein externer Dienst das Bild.
 
@@ -28,13 +28,14 @@ Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg
 
 | Baustein | Aufgabe | Stand |
 | --- | --- | --- |
-| [Traefik](traefik/dynamic/routes.yaml) | HTTPS, Passwortschutz für Demo und Webhook, IP-Freigabe für Editor | Konfiguriert |
-| [Website](website/compose.yaml) | Roadmap über Nginx hinter Traefik ausliefern | Konfiguriert |
-| [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Konfiguriert |
+| [Traefik](traefik/dynamic/routes.yaml) | HTTPS, Passwortschutz für Demo und Webhook, IP-Freigabe für Editor | Auf dem VPS aktiv |
+| [Website](website/compose.yaml) | Bildergalerie, Prüfung und Roadmap ausliefern | Auf dem VPS aktiv |
+| [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Auf dem VPS aktiv |
+| [Simulation](n8n/simulation.json) | Sechs Bild-IDs prüfen und Beispieldaten liefern | Auf dem VPS aktiv |
 | [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | Code vorhanden, trainiertes Modell fehlt |
 
 ## Roadmap
 
-Die [Roadmap](docs/roadmap.md) erklärt, wie wir die Qualität messen wollen und wann ein Mensch die Prüfung übernehmen soll. Für die interaktive Vorschau die [Website](website/index.html) lokal im Browser öffnen. Die Prüfungen selbst sind noch in Entwicklung.
+Die [Roadmap](docs/roadmap.md) erklärt, wie wir die Qualität messen wollen und wann ein Mensch die Prüfung übernehmen soll. Die [Website](website/index.html) benötigt für die Simulation den n8n-Webhook auf derselben Domain.
 
-Für den Einstieg genügt das [Grundsystem ohne Modell](docs/installation.md). Die Galerie, Modellgewichte und persönlichen Zugangsdaten bleiben lokal.
+Für den Einstieg genügt das [Grundsystem ohne Modell](docs/installation.md). Eigene Trainingsfotos, Modellgewichte und persönlichen Zugangsdaten bleiben lokal.

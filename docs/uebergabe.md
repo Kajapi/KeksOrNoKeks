@@ -50,4 +50,8 @@ Das Training findet außerhalb des VPS statt. Für die CPU-Inferenz ist ein Tens
 
 ## 5. Projektstand
 
+Traefik, Nginx, n8n und PostgreSQL laufen auf dem VPS. Der Betreiber hat die Aktivierung des n8n-Lizenzschlüssels bestätigt. Der Schlüssel selbst bleibt außerhalb der Dokumentation.
+
+Die [Simulation](../n8n/simulation.json) ist aktiv. Alle sechs Bild-IDs lieferten die vorgesehenen Antworten, eine unbekannte ID wurde mit HTTP 400 abgewiesen. Im Browser wurden Drag-and-drop, direkter Weg, Zweitmeinung und Zurücksetzen geprüft. Die echte Bildprüfung folgt nach dem Modelltraining.
+
 Die [Projektübersicht](../README.md) und die [Roadmap](roadmap.md) dokumentieren den Umsetzungsstand und die nächsten Schritte.

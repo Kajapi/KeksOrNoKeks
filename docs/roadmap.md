@@ -2,23 +2,29 @@
 
 Wie wird aus der Frage „Keks oder kein Keks?“ eine nachvollziehbare Qualitätsprüfung? Hier zeigen wir, welche Schritte wir dafür planen.
 
-## In Arbeit
+## Verfügbar
 
-### Die erste Bildprüfung
+### Die Bildprüfung simulieren
 
-Ein Foto aus der Galerie soll per Drag-and-drop die Prüfung starten. Wir bereiten den Weg vom Bild bis zum Ergebnis vor.
+Zieh eines von sechs KI-generierten Bildern ins Prüffeld. n8n prüft die Bild-ID und gibt ein festes Beispielergebnis zurück.
 
-Die Serverkonfiguration und der Code für die Bildprüfung liegen vor. Als Nächstes trainieren wir das Modell und verbinden es über n8n mit der Galerie. Bei niedriger Konfidenz soll ein zweites KI-Modell das Foto beurteilen und seine Entscheidung begründen. Der vollständige Test auf dem Server steht noch aus.
+Der Cracker zeigt, wie eine Zweitmeinung das Ersturteil ändern kann. Beim Donut bestätigt sie es. Die Bilder dienen der Veranschaulichung. Es laufen noch keine Bilderkennung und kein externer KI-Aufruf.
 
 ## Als Nächstes
+
+### Ein Modell mit echten Fotos trainieren
+
+Wir trainieren einen Klassifikator mit eigenen Aufnahmen von Keksen und ähnlichen Lebensmitteln.
+
+Anschließend soll das Modell auf dem Server jedes Foto auswerten. Nur bei niedriger Konfidenz soll ein zweites Modell eine Beurteilung abgeben.
+
+## Geplant
 
 ### Qualität messen
 
 Wie oft verbessert die zweite Meinung das Ergebnis? Dafür vergleichen wir beide Urteile mit einer vorab festgelegten Lösung.
 
 Für jedes Testfoto halten wir fest, was als richtig gilt. Diese Information bleibt den Modellen verborgen. Das Prüfprotokoll soll zeigen, wann die zweite Meinung einen Fehler korrigiert oder einen neuen verursacht. Dazu erfassen wir Modellversion, Schwellwert, Laufzeit und geschätzte Kosten.
-
-## Geplant
 
 ### Den Schwellwert ausprobieren
 

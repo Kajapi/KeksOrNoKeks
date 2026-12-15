@@ -2,12 +2,37 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roadmap · KeksOrNoKeks</title>
+<title>KeksOrNoKeks · Bildprüfung</title>
 <link rel="stylesheet" href="style.css">
-<header><strong><span>✳</span> KeksOrNoKeks</strong><a href="#roadmap" aria-current="page">Roadmap</a></header>
-<main id="roadmap">
+<header><strong><span>✳</span> KeksOrNoKeks</strong><nav><a href="#demo">Demo</a> <a href="#roadmap">Roadmap</a></nav></header>
+<main>
+<div id="demo">
+<div class="intro">
+<small>INTERAKTIVE SIMULATION</small>
+<h1>Keks oder <em>kein Keks?</em></h1>
+<p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
+</div>
+<div class="bench">
+<div class="tiles" aria-label="Bildergalerie" role="group">
+<% %w[cookie apfel cracker muffin jam donut].zip(%w[Schokokeks Apfel Cracker Muffin Marmeladenkeks Donut]).each_with_index do |(id,name),i| %>
+<button type="button" data-id="<%= id %>" draggable="true" aria-label="<%= name %> prüfen"><span class="photo" style="background-position:<%= i%3*50 %>% <%= i/3*100 %>%"></span><%= name %></button>
+<% end %>
+</div>
+<div id="zone">
+<div id="idle">
+<svg width="66" height="66" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 19V9Q5 5 9 5H19M45 5H55Q59 5 59 9V19M59 45V55Q59 59 55 59H45M19 59H9Q5 59 5 55V45M32 17V47M17 32H47"/></svg>
+<b>Bild hier ablegen</b>
+<span>Die Prüfung startet automatisch.</span>
+</div>
+<div id="report" aria-live="polite" aria-atomic="true"></div>
+<button type="button" hidden id="reset">Zurücksetzen</button>
+</div>
+</div>
+<p class="notice"><strong>So funktioniert die Simulation</strong> · n8n erhält nur die Bild-ID und liefert feste Beispielwerte. Unter 85 % Konfidenz folgt eine simulierte Zweitmeinung. Probier dafür den Cracker aus.</p>
+</div>
+<div id="roadmap">
 <div class="hero">
-<div><h1>Roadmap</h1><p><%= intro %></p></div>
+<div><h2 class="roadTitle">Roadmap</h2><p><%= intro %></p></div>
 <svg viewBox="0 0 320 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
 <path d="M12 128C81 184 90 2 153 38S228 204 305 105" stroke-dasharray="4 9" stroke-width="2"/>
 <g transform="rotate(-16 92 94)">
@@ -31,5 +56,7 @@
 <% end %>
 </div></section>
 <% end %>
+</div>
 </main>
+<script src="demo.js"></script>
 </html>

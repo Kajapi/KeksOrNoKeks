@@ -2,12 +2,47 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roadmap · KeksOrNoKeks</title>
+<title>KeksOrNoKeks · Bildprüfung</title>
 <link rel="stylesheet" href="style.css">
-<header><strong><span>✳</span> KeksOrNoKeks</strong><a href="#roadmap" aria-current="page">Roadmap</a></header>
-<main id="roadmap">
+<header><strong><span>✳</span> KeksOrNoKeks</strong><nav><a href="#demo">Demo</a> <a href="#roadmap">Roadmap</a></nav></header>
+<main>
+<div id="demo">
+<div class="intro">
+<small>INTERAKTIVE SIMULATION</small>
+<h1>Keks oder <em>kein Keks?</em></h1>
+<p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
+</div>
+<div class="bench">
+<div class="tiles" aria-label="Bildergalerie" role="group">
+
+<button type="button" data-id="cookie" draggable="true" aria-label="Schokokeks prüfen"><span class="photo" style="background-position:0% 0%"></span>Schokokeks</button>
+
+<button type="button" data-id="apfel" draggable="true" aria-label="Apfel prüfen"><span class="photo" style="background-position:50% 0%"></span>Apfel</button>
+
+<button type="button" data-id="cracker" draggable="true" aria-label="Cracker prüfen"><span class="photo" style="background-position:100% 0%"></span>Cracker</button>
+
+<button type="button" data-id="muffin" draggable="true" aria-label="Muffin prüfen"><span class="photo" style="background-position:0% 100%"></span>Muffin</button>
+
+<button type="button" data-id="jam" draggable="true" aria-label="Marmeladenkeks prüfen"><span class="photo" style="background-position:50% 100%"></span>Marmeladenkeks</button>
+
+<button type="button" data-id="donut" draggable="true" aria-label="Donut prüfen"><span class="photo" style="background-position:100% 100%"></span>Donut</button>
+
+</div>
+<div id="zone">
+<div id="idle">
+<svg width="66" height="66" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 19V9Q5 5 9 5H19M45 5H55Q59 5 59 9V19M59 45V55Q59 59 55 59H45M19 59H9Q5 59 5 55V45M32 17V47M17 32H47"/></svg>
+<b>Bild hier ablegen</b>
+<span>Die Prüfung startet automatisch.</span>
+</div>
+<div id="report" aria-live="polite" aria-atomic="true"></div>
+<button type="button" hidden id="reset">Zurücksetzen</button>
+</div>
+</div>
+<p class="notice"><strong>So funktioniert die Simulation</strong> · n8n erhält nur die Bild-ID und liefert feste Beispielwerte. Unter 85 % Konfidenz folgt eine simulierte Zweitmeinung. Probier dafür den Cracker aus.</p>
+</div>
+<div id="roadmap">
 <div class="hero">
-<div><h1>Roadmap</h1><p>Wie wird aus der Frage „Keks oder kein Keks?“ eine nachvollziehbare Qualitätsprüfung? Hier zeigen wir, welche Schritte wir dafür planen.</p></div>
+<div><h2 class="roadTitle">Roadmap</h2><p>Wie wird aus der Frage „Keks oder kein Keks?“ eine nachvollziehbare Qualitätsprüfung? Hier zeigen wir, welche Schritte wir dafür planen.</p></div>
 <svg viewBox="0 0 320 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
 <path d="M12 128C81 184 90 2 153 38S228 204 305 105" stroke-dasharray="4 9" stroke-width="2"/>
 <g transform="rotate(-16 92 94)">
@@ -22,11 +57,11 @@
 </svg>
 </div>
 
-<section><h2>In Arbeit</h2><div>
+<section><h2>Verfügbar</h2><div>
 
 <details open>
-<summary><b>Die erste Bildprüfung</b><span>Ein Foto aus der Galerie soll per Drag-and-drop die Prüfung starten. Wir bereiten den Weg vom Bild bis zum Ergebnis vor.</span></summary>
-<p>Die Serverkonfiguration und der Code für die Bildprüfung liegen vor. Als Nächstes trainieren wir das Modell und verbinden es über n8n mit der Galerie. Bei niedriger Konfidenz soll ein zweites KI-Modell das Foto beurteilen und seine Entscheidung begründen. Der vollständige Test auf dem Server steht noch aus.</p>
+<summary><b>Die Bildprüfung simulieren</b><span>Zieh eines von sechs KI-generierten Bildern ins Prüffeld. n8n prüft die Bild-ID und gibt ein festes Beispielergebnis zurück.</span></summary>
+<p>Der Cracker zeigt, wie eine Zweitmeinung das Ersturteil ändern kann. Beim Donut bestätigt sie es. Die Bilder dienen der Veranschaulichung. Es laufen noch keine Bilderkennung und kein externer KI-Aufruf.</p>
 </details>
 
 </div></section>
@@ -34,13 +69,18 @@
 <section><h2>Als Nächstes</h2><div>
 
 <details>
-<summary><b>Qualität messen</b><span>Wie oft verbessert die zweite Meinung das Ergebnis? Dafür vergleichen wir beide Urteile mit einer vorab festgelegten Lösung.</span></summary>
-<p>Für jedes Testfoto halten wir fest, was als richtig gilt. Diese Information bleibt den Modellen verborgen. Das Prüfprotokoll soll zeigen, wann die zweite Meinung einen Fehler korrigiert oder einen neuen verursacht. Dazu erfassen wir Modellversion, Schwellwert, Laufzeit und geschätzte Kosten.</p>
+<summary><b>Ein Modell mit echten Fotos trainieren</b><span>Wir trainieren einen Klassifikator mit eigenen Aufnahmen von Keksen und ähnlichen Lebensmitteln.</span></summary>
+<p>Anschließend soll das Modell auf dem Server jedes Foto auswerten. Nur bei niedriger Konfidenz soll ein zweites Modell eine Beurteilung abgeben.</p>
 </details>
 
 </div></section>
 
 <section><h2>Geplant</h2><div>
+
+<details>
+<summary><b>Qualität messen</b><span>Wie oft verbessert die zweite Meinung das Ergebnis? Dafür vergleichen wir beide Urteile mit einer vorab festgelegten Lösung.</span></summary>
+<p>Für jedes Testfoto halten wir fest, was als richtig gilt. Diese Information bleibt den Modellen verborgen. Das Prüfprotokoll soll zeigen, wann die zweite Meinung einen Fehler korrigiert oder einen neuen verursacht. Dazu erfassen wir Modellversion, Schwellwert, Laufzeit und geschätzte Kosten.</p>
+</details>
 
 <details>
 <summary><b>Den Schwellwert ausprobieren</b><span>Mit einem Regler sollst du selbst bestimmen können, wann die KI eine zweite Meinung einholt.</span></summary>
@@ -59,5 +99,7 @@
 
 </div></section>
 
+</div>
 </main>
+<script src="demo.js"></script>
 </html>

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "KeksDemoSim20261",
+    "name": "KeksOrNoKeks · Simulation",
+    "active": false,
+    "nodes": [
+      {
+        "name": "Bild empfangen",
+        "id": "6f460bac-2dfd-4e65-abfb-32914a4e130a",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "keks",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "webhookId": "da0876d1-bc66-4918-8348-c27fb50c9583"
+      },
+      {
+        "name": "Bild-ID prüfen und simulieren",
+        "id": "b3bb5a1b-f78f-4cc1-8870-0cc3e78e0dc0",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          260,
+          0
+        ],
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ (() => {\n  const cases = {\n    cookie: ['Keks', 0.98],\n    apfel: ['Kein Keks', 0.99],\n    cracker: ['Keks', 0.58, 'Kein Keks', 'Die Salzkörner und die kleinen Löcher sprechen für einen herzhaften Cracker.'],\n    muffin: ['Kein Keks', 0.91],\n    jam: ['Keks', 0.94],\n    donut: ['Kein Keks', 0.73, 'Kein Keks', 'Die dicke Ringform und die Glasur sprechen für einen Donut.']\n  };\n  const b = $json.body;\n  if (!b || typeof b.id !== 'string' || Object.keys(b).length !== 1 || !Object.keys(cases).includes(b.id)) {\n    return JSON.stringify({error:'Ungültige Bild-ID'});\n  }\n  const [first,confidence,review,reason] = cases[b.id];\n  return JSON.stringify({id:b.id,simulation:true,first,confidence,label:review || first,path:confidence < 0.85 ? 'review' : 'direct',reason:reason || ''});\n})() }}",
+          "options": {}
+        }
+      },
+      {
+        "name": "Prüfergebnis senden",
+        "id": "7a3b8670-1a1e-4d6d-a391-256ba631f309",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          530,
+          0
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {
+            "responseCode": "={{ $json.error ? 400 : 200 }}"
+          }
+        }
+      }
+    ],
+    "versionId": "c8080b5c-9a12-40a0-b069-2dd2a339adad",
+    "settings": {
+      "executionOrder": "v1",
+      "saveDataSuccess": "none",
+      "saveDataError": "none"
+    },
+    "connections": {
+      "Bild empfangen": {
+        "main": [
+          [
+            {
+              "node": "Bild-ID prüfen und simulieren",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild-ID prüfen und simulieren": {
+        "main": [
+          [
+            {
+              "node": "Prüfergebnis senden",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  }
+]
