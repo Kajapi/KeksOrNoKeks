@@ -49,7 +49,7 @@ nav a:hover{text-decoration:underline}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:center}
 button{color:inherit;font:600 14px/1.4 system-ui;background:none;border:0;padding:0;cursor:pointer}
 .tiles button{cursor:grab;overflow-wrap:anywhere}
-.photo{display:block;width:100%;aspect-ratio:1;border-radius:20px;background:url(gallery.png) 0 0 / 300% 200%;margin-bottom:7px;pointer-events:none}
+.photo{display:block;width:100%;aspect-ratio:1;border-radius:20px;object-fit:cover;margin-bottom:7px;pointer-events:none}
 .tiles button:hover .photo,.tiles button[aria-pressed=true] .photo{outline:3px solid #6944bd;outline-offset:2px}
 #zone{background:#f1edfc;border:2px dashed #9278c9;border-radius:24px;padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;min-height:320px}
 #zone.over{background:#ddd1fc;border-color:#502490}
@@ -72,3 +72,8 @@ nav{gap:12px;font-size:13px}
 header strong{font-size:16px;gap:4px}
 .intro h1{font-size:clamp(32px,9vw,54px)}
 }
+
+#report small,#report span{display:block}
+#report strong{display:block;margin:10px 0}
+#report meter{display:block;width:100%;height:14px;accent-color:#6842ba}
+#report span{font-size:14px;margin:6px 0}

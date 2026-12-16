@@ -8,24 +8,24 @@
 <main>
 <div id="demo">
 <div class="intro">
-<small>INTERAKTIVE SIMULATION</small>
+<small>LIVE-BILDPRÜFUNG · MODELL v0.1</small>
 <h1>Keks oder <em>kein Keks?</em></h1>
 <p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
 </div>
 <div class="bench">
 <div class="tiles" aria-label="Bildergalerie" role="group">
 
-<button type="button" data-id="cookie" draggable="true" aria-label="Schokokeks prüfen"><span class="photo" style="background-position:0% 0%"></span>Schokokeks</button>
+<button type="button" data-id="cracker" draggable="true" aria-label="Cracker prüfen"><img class="photo" src="bilder/Test-01.jpg" draggable="false" alt="">Cracker</button>
 
-<button type="button" data-id="apfel" draggable="true" aria-label="Apfel prüfen"><span class="photo" style="background-position:50% 0%"></span>Apfel</button>
+<button type="button" data-id="cookie" draggable="true" aria-label="Schokokeks prüfen"><img class="photo" src="bilder/Test-02.jpg" draggable="false" alt="">Schokokeks</button>
 
-<button type="button" data-id="cracker" draggable="true" aria-label="Cracker prüfen"><span class="photo" style="background-position:100% 0%"></span>Cracker</button>
+<button type="button" data-id="apfel" draggable="true" aria-label="Apfel prüfen"><img class="photo" src="bilder/Test-03.jpg" draggable="false" alt="">Apfel</button>
 
-<button type="button" data-id="muffin" draggable="true" aria-label="Muffin prüfen"><span class="photo" style="background-position:0% 100%"></span>Muffin</button>
+<button type="button" data-id="lebkuchen" draggable="true" aria-label="Lebkuchen prüfen"><img class="photo" src="bilder/Test-04.jpg" draggable="false" alt="">Lebkuchen</button>
 
-<button type="button" data-id="jam" draggable="true" aria-label="Marmeladenkeks prüfen"><span class="photo" style="background-position:50% 100%"></span>Marmeladenkeks</button>
+<button type="button" data-id="butterkeks" draggable="true" aria-label="Butterkeks prüfen"><img class="photo" src="bilder/Test-05.jpg" draggable="false" alt="">Butterkeks</button>
 
-<button type="button" data-id="donut" draggable="true" aria-label="Donut prüfen"><span class="photo" style="background-position:100% 100%"></span>Donut</button>
+<button type="button" data-id="donut" draggable="true" aria-label="Donut prüfen"><img class="photo" src="bilder/Test-06.jpg" draggable="false" alt="">Donut</button>
 
 </div>
 <div id="zone">
@@ -38,7 +38,7 @@
 <button type="button" hidden id="reset">Zurücksetzen</button>
 </div>
 </div>
-<p class="notice"><strong>So funktioniert die Simulation</strong> · n8n erhält nur die Bild-ID und liefert feste Beispielwerte. Unter 85 % Konfidenz folgt eine simulierte Zweitmeinung. Probier dafür den Cracker aus.</p>
+<p class="notice"><strong>Warum 85 %?</strong> · Das Modell bewertet jedes Bild auf dem Server. Ab 85 % Konfidenz übernehmen wir sein Urteil. Darunter bleibt die Entscheidung offen. Vergleiche den Butterkeks mit dem Lebkuchen. Eine externe KI wird noch nicht aufgerufen.</p>
 </div>
 <div id="roadmap">
 <div class="hero">
@@ -60,8 +60,8 @@
 <section><h2>Verfügbar</h2><div>
 
 <details open>
-<summary><b>Die Bildprüfung simulieren</b><span>Zieh eines von sechs KI-generierten Bildern ins Prüffeld. n8n prüft die Bild-ID und gibt ein festes Beispielergebnis zurück.</span></summary>
-<p>Der Cracker zeigt, wie eine Zweitmeinung das Ersturteil ändern kann. Beim Donut bestätigt sie es. Die Bilder dienen der Veranschaulichung. Es laufen noch keine Bilderkennung und kein externer KI-Aufruf.</p>
+<summary><b>Sechs Bilder live prüfen</b><span>Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generierten Bildern trainiert. Die sechs Bilder der Galerie waren beim Training nicht dabei.</span></summary>
+<p>Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, bleibt das Urteil offen. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.</p>
 </details>
 
 </div></section>
@@ -69,13 +69,18 @@
 <section><h2>Als Nächstes</h2><div>
 
 <details>
-<summary><b>Ein Modell mit echten Fotos trainieren</b><span>Wir trainieren einen Klassifikator mit eigenen Aufnahmen von Keksen und ähnlichen Lebensmitteln.</span></summary>
-<p>Anschließend soll das Modell auf dem Server jedes Foto auswerten. Nur bei niedriger Konfidenz soll ein zweites Modell eine Beurteilung abgeben.</p>
+<summary><b>Eine zweite Meinung einholen</b><span>Beim Cracker und beim Lebkuchen bleibt das Modell unter dem Schwellwert. Hier soll ein zweites Modell das Bild begutachten und sein Urteil erklären.</span></summary>
+<p>Wir wollen vergleichen, ob die zweite Meinung den Fehler beim Lebkuchen korrigiert und die richtige Einschätzung des Crackers bestätigt. Noch geht kein Bild an einen externen Dienst.</p>
 </details>
 
 </div></section>
 
 <section><h2>Geplant</h2><div>
+
+<details>
+<summary><b>Mit echten Fotos testen</b><span>Wie gut funktioniert das Modell unter anderen Lichtverhältnissen und mit neuen Motiven?</span></summary>
+<p>Wir testen mit eigenen Aufnahmen und halten Trainingsbilder und Testbilder getrennt. Sechs synthetische Beispiele reichen für eine erste Demo, aber nicht für eine belastbare Aussage zur Trefferquote im Alltag.</p>
+</details>
 
 <details>
 <summary><b>Qualität messen</b><span>Wie oft verbessert die zweite Meinung das Ergebnis? Dafür vergleichen wir beide Urteile mit einer vorab festgelegten Lösung.</span></summary>

@@ -7,7 +7,7 @@ services:
       - ./index.html:/usr/share/nginx/html/index.html:ro
       - ./style.css:/usr/share/nginx/html/style.css:ro
       - ./demo.js:/usr/share/nginx/html/demo.js:ro
-      - ./gallery.png:/usr/share/nginx/html/gallery.png:ro
+      - ../gallery/Bilderset-v01/Test:/usr/share/nginx/html/bilder:ro
     networks:
       proxy:
         aliases: [keks-website]

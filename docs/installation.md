@@ -57,6 +57,8 @@ Traefik fordert über HTTPS eine [HTTP-Basic-Anmeldung](https://doc.traefik.io/t
 
 ## 3. Grundsystem ohne Modell starten
 
+Vor dem Start die sechs JPEGs aus dem separaten Datensatz v0.1 unter `gallery/Bilderset-v01/Test/Test-01.jpg` bis `Test-06.jpg` bereitstellen. Dieses Verzeichnis enthält ausschließlich die sechs Galeriebilder. Nginx und n8n lesen dieselben Dateien. Modell und Testbilder sind nicht im Repository enthalten.
+
 ~~~sh
 sh stack check
 sh stack up
@@ -80,26 +82,13 @@ curl -I -u demo "$site/"
 
 Diese Prüfung gilt für die über Traefik bereitgestellte Website. Eine lokale Dateivorschau oder ein separater Webserver umgeht Traefik und darf nicht öffentlich erreichbar sein.
 
-### Simulation ohne Modell starten
-
-Nach der Einrichtung des n8n-Besitzerkontos den [Workflow](../n8n/simulation.json) einmalig in eine frische Instanz importieren. Bei einer bestehenden Installation vorher auf belegte Workflow-ID und Webhook-Pfade prüfen. Ein erneuter Import mit derselben ID kann lokale Änderungen überschreiben.
-
-~~~sh
-sh stack n8n cp n8n/simulation.json n8n:/tmp/keks-sim.json
-sh stack n8n exec -T n8n n8n import:workflow --input=/tmp/keks-sim.json
-sh stack n8n exec -T n8n n8n publish:workflow --id=KeksDemoSim20261
-sh stack n8n restart n8n
-~~~
-
-Die Galerie verwendet ein KI-generiertes Bild mit sechs Motiven. Beim Klick oder Ablegen erhält n8n nur eine ID. Der Muffin führt zur Direktentscheidung, beim Cracker wechselt das Beispielurteil nach der Zweitmeinung von Keks zu Kein Keks. Beide Wege verwenden feste Daten. Unbekannte IDs liefern HTTP 400. Beim Wechsel auf das echte Modell den vorhandenen Ablauf ersetzen oder deaktivieren, damit der Pfad frei ist.
-
 ## 4. CPU-Modell ergänzen
 
 In Teachable Machine ein Standard-Bildprojekt mit den Klassen **Keks** und **Kein Keks** als TensorFlow Lite Floating Point exportieren. Die Dateien unter diesen Namen ablegen, bei Bedarf umbenennen. Die Reihenfolge der Klassen im Export beibehalten.
 
 - `model/export/model.tflite`
 - `model/export/labels.txt`
-- `gallery/probe.jpg` als eigenes Testfoto
+- `gallery/Bilderset-v01/Test/Test-01.jpg` als erstes Testfoto
 
 Dateien müssen für die Containerbenutzer lesbar sein. Der Server erwartet RGB 224 × 224, Float32, Normalisierung auf −1 bis +1 und zwei Wahrscheinlichkeiten. Bei abweichendem Export die Vorverarbeitung prüfen. Der Start führt eine Probeinferenz durch.
 
@@ -107,7 +96,7 @@ Dateien müssen für die Containerbenutzer lesbar sein. Der Server erwartet RGB 
 sh stack model up -d --build --wait
 sh stack model logs --tail 40
 sh stack n8n exec -T n8n node -e '
-const body = require("fs").readFileSync("/gallery/probe.jpg")
+const body = require("fs").readFileSync("/gallery/Bilderset-v01/Test/Test-01.jpg")
 fetch("http://classifier:8000/predict", {
   method: "POST", body, headers: {"Content-Type": "image/jpeg"}
 }).then(async r => {
@@ -118,13 +107,24 @@ fetch("http://classifier:8000/predict", {
 
 Erwartet wird HTTP 200 mit beispielsweise `{"label":"Keks","confidence":0.93}`. Nach einem Modellwechsel `sh stack model restart` ausführen.
 
-## 5. Schnittstelle für den späteren Workflow
+## 5. Live-Workflow starten
 
-1. Webhook POST mit Pfad `keks` anlegen und veröffentlichen. Die Website sendet etwa `{"id":"probe"}` an `/webhook/keks` auf derselben Domain. So entfällt eine separate CORS-Konfiguration. Der Testpfad ist dort gesperrt.
-2. In n8n ausschließlich bekannte IDs über eine feste Zuordnung auflösen, etwa `probe` auf `/gallery/probe.jpg`. Unbekannte IDs mit HTTP 400 ablehnen. Keine Dateipfade aus Benutzereingaben zusammensetzen.
-3. Datei mit Read/Write Files from Disk lesen. HTTP Request an `http://classifier:8000/predict` als POST mit Body-Typ **n8n Binary File** und Eingabefeld `data`. JPEG oder PNG als rohe Bytes mit Content-Length senden, maximal 5 MiB und 12 Megapixel.
-4. Im If-Knoten die Konfidenz vergleichen. Nur bei Unsicherheit das Originalbild an den externen Dienst geben. Den Schwellwert anhand von Testfotos bestimmen. Modellfehler separat behandeln.
-5. Über Respond to Webhook antworten. Für den Prüfverlauf später eine eigene Tabelle vorsehen. n8n-Ausführungsdaten werden zeitlich begrenzt aufbewahrt.
+Nach der Einrichtung des Besitzerkontos den [Workflow](../n8n/inference.json) einmalig in eine frische n8n-Instanz importieren. Ein erneuter Import derselben ID kann lokale Änderungen überschreiben. Die frühere Simulation bleibt deaktiviert.
+
+~~~sh
+sh stack n8n cp n8n/inference.json n8n:/tmp/keks-live.json
+sh stack n8n exec -T n8n n8n import:workflow --input=/tmp/keks-live.json
+sh stack n8n exec -T n8n n8n publish:workflow --id=KeksLiveModel001
+sh stack n8n restart n8n
+~~~
+
+Sobald n8n wieder bereit ist, den [Integrationstest](../scripts/test-workflow.mjs) starten. Er vergleicht alle sechs Antworten mit Version 0.1 und prüft zwei ungültige IDs.
+
+~~~sh
+sh stack n8n exec -T n8n node --input-type=module < scripts/test-workflow.mjs
+~~~
+
+Der Browser sendet beispielsweise `{"id":"cracker"}` an `/webhook/keks`. Traefik leitet den POST nach der Anmeldung an `/webhook/keks-v01` weiter. n8n ordnet die sechs IDs festen Dateinummern zu, schickt das JPEG zum Modell und vergleicht die ungerundete Konfidenz mit 0,85. Bei `review` ist die Entscheidung offen. Es gibt keinen externen Aufruf. Bei HTTP 429 zunächst einige Sekunden warten.
 
 Traefik lässt auf dem Website-Host nach Anmeldung den genannten POST mit maximal 1024 Byte zu. Pro Quell-IP gelten im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Das begrenzt die Kosten nicht zuverlässig. Vor Aktivierung der externen API ein globales Aufruflimit im Workflow ergänzen.
 

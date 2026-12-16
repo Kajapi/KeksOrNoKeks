@@ -20,9 +20,10 @@ async function inspect(tile) {
   for (const button of tiles) button.setAttribute('aria-pressed', String(button === tile));
   const photo = tile.querySelector('.photo').cloneNode();
   report.replaceChildren(photo);
-  line('p', 'n8n prüft die Bild-ID …');
+  line('p', 'Das Modell prüft das Bild …');
   const id = tile.dataset.id;
   try {
+    const start = performance.now();
     const response = await fetch('/webhook/keks', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -34,13 +35,24 @@ async function inspect(tile) {
     if (response.status === 401) return line('p', 'Bitte lade die Seite neu und melde dich an.');
     if (!response.ok) throw new Error();
     const data = await response.json();
-    if (data.id !== id || data.simulation !== true || !Number.isFinite(data.confidence) ||
-        !['direct', 'review'].includes(data.path) || !data.label) throw new Error();
-    line('small', 'Simulation · ' + tile.textContent.trim());
+    const ms = Math.round(performance.now() - start);
+    if (data.id !== id || data.model !== 'v0.1' || !Number.isFinite(data.confidence) ||
+        data.confidence < 0.5 || data.confidence > 1 || !['Keks', 'Kein Keks'].includes(data.label) ||
+        !['direct', 'review'].includes(data.path)) throw new Error();
+    const pending = data.path === 'review';
+    const percent = new Intl.NumberFormat('de-DE', {style:'percent', minimumFractionDigits:2});
+    line('small', tile.textContent.trim() + ' · Modell ' + data.model);
+    if (pending) line('span', 'Vorläufiges Urteil');
     line('b', data.label);
-    line('p', 'Ersturteil: ' + data.first + ' · ' + Math.round(100 * data.confidence) + ' % Konfidenz');
-    line('strong', data.path === 'review' ? 'KI-Zweitmeinung simuliert' : 'Direkte Entscheidung');
-    if (data.reason) line('p', data.reason);
+    line('p', percent.format(data.confidence) + ' Konfidenz');
+    const meter = document.createElement('meter');
+    meter.min = 0;
+    meter.max = 1;
+    meter.value = data.confidence;
+    meter.setAttribute('aria-label', 'Konfidenz');
+    report.append(meter);
+    line('strong', pending ? 'Zweitmeinung erforderlich' : 'Direkte Entscheidung');
+    line('small', 'Prüfzeit inkl. Netzwerk: ' + ms + ' ms');
   } catch {
     report.replaceChildren(photo);
     line('p', 'Keine gültige Antwort von n8n. Bitte versuche es erneut.');

@@ -17,10 +17,13 @@ http:
       rule: 'Host(`{{ env "SITE_HOST" }}`) && Path(`/webhook/keks`) && Method(`POST`)'
       priority: 1000
       entryPoints: [websecure]
-      middlewares: [limit, demoAuth, privateCache, small]
+      middlewares: [limit, demoAuth, privateCache, small, modelPath]
       service: workflow
       tls: {certResolver: le}
   middlewares:
+    modelPath:
+      replacePath:
+        path: /webhook/keks-v01
     demoAuth:
       basicAuth:
         realm: KeksOrNoKeks

@@ -34,7 +34,7 @@ Am 16. Dezember 2026 hat der interne CPU-Prüfserver die sechs identischen JPEGs
 
 Alle sechs Ersturteile und die Wege bei 85 % stimmen überein. Die größte Abweichung von der ganzzahlig abgelesenen Vorschau beträgt 0,71 Prozentpunkte. Der Lebkuchen bleibt die einzige Fehlklassifikation. Die Zeiten umfassen jeweils eine interne HTTP-Anfrage einschließlich Vorverarbeitung und Antwort. Sie messen weder einen vollständigen Workflow noch die Leistung unter Last.
 
-Der Container meldete „Healthy“. Eine ungültige Bilddatei beantwortete er mit HTTP 400. Die Website verwendet weiterhin den separaten Simulationsworkflow.
+Der Container meldete „Healthy“. Eine ungültige Bilddatei beantwortete er mit HTTP 400. Der anschließende [Workflow-Test](../scripts/test-workflow.mjs) bestätigte alle sechs Urteile und Entscheidungswege. Im Browser dauerte der Lebkuchen 149 ms und der Butterkeks 171 ms, jeweils inklusive Netzwerk und n8n. Dies sind Einzelmessungen.
 
 Zum Wiederholen im Projektverzeichnis auf dem VPS mit laufenden Containern und den sechs Bildern unter `gallery/Bilderset-v01/Test/` den [Test](../scripts/test-v01.mjs) starten.
 

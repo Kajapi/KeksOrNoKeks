@@ -4,21 +4,27 @@ Wie wird aus der Frage „Keks oder kein Keks?“ eine nachvollziehbare Qualitä
 
 ## Verfügbar
 
-### Die Bildprüfung simulieren
+### Sechs Bilder live prüfen
 
-Zieh eines von sechs KI-generierten Bildern ins Prüffeld. n8n prüft die Bild-ID und gibt ein festes Beispielergebnis zurück.
+Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generierten Bildern trainiert. Die sechs Bilder der Galerie waren beim Training nicht dabei.
 
-Der Cracker zeigt, wie eine Zweitmeinung das Ersturteil ändern kann. Beim Donut bestätigt sie es. Die Bilder dienen der Veranschaulichung. Es laufen noch keine Bilderkennung und kein externer KI-Aufruf.
+Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, bleibt das Urteil offen. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.
 
 ## Als Nächstes
 
-### Ein Modell mit echten Fotos trainieren
+### Eine zweite Meinung einholen
 
-Wir trainieren einen Klassifikator mit eigenen Aufnahmen von Keksen und ähnlichen Lebensmitteln.
+Beim Cracker und beim Lebkuchen bleibt das Modell unter dem Schwellwert. Hier soll ein zweites Modell das Bild begutachten und sein Urteil erklären.
 
-Anschließend soll das Modell auf dem Server jedes Foto auswerten. Nur bei niedriger Konfidenz soll ein zweites Modell eine Beurteilung abgeben.
+Wir wollen vergleichen, ob die zweite Meinung den Fehler beim Lebkuchen korrigiert und die richtige Einschätzung des Crackers bestätigt. Noch geht kein Bild an einen externen Dienst.
 
 ## Geplant
+
+### Mit echten Fotos testen
+
+Wie gut funktioniert das Modell unter anderen Lichtverhältnissen und mit neuen Motiven?
+
+Wir testen mit eigenen Aufnahmen und halten Trainingsbilder und Testbilder getrennt. Sechs synthetische Beispiele reichen für eine erste Demo, aber nicht für eine belastbare Aussage zur Trefferquote im Alltag.
 
 ### Qualität messen
 

@@ -8,14 +8,14 @@
 <main>
 <div id="demo">
 <div class="intro">
-<small>INTERAKTIVE SIMULATION</small>
+<small>LIVE-BILDPRÜFUNG · MODELL v0.1</small>
 <h1>Keks oder <em>kein Keks?</em></h1>
 <p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
 </div>
 <div class="bench">
 <div class="tiles" aria-label="Bildergalerie" role="group">
-<% %w[cookie apfel cracker muffin jam donut].zip(%w[Schokokeks Apfel Cracker Muffin Marmeladenkeks Donut]).each_with_index do |(id,name),i| %>
-<button type="button" data-id="<%= id %>" draggable="true" aria-label="<%= name %> prüfen"><span class="photo" style="background-position:<%= i%3*50 %>% <%= i/3*100 %>%"></span><%= name %></button>
+<% %w[cracker cookie apfel lebkuchen butterkeks donut].zip(%w[Cracker Schokokeks Apfel Lebkuchen Butterkeks Donut]).each_with_index do |(id,name),i| %>
+<button type="button" data-id="<%= id %>" draggable="true" aria-label="<%= name %> prüfen"><img class="photo" src="bilder/Test-0<%= i+1 %>.jpg" draggable="false" alt=""><%= name %></button>
 <% end %>
 </div>
 <div id="zone">
@@ -28,7 +28,7 @@
 <button type="button" hidden id="reset">Zurücksetzen</button>
 </div>
 </div>
-<p class="notice"><strong>So funktioniert die Simulation</strong> · n8n erhält nur die Bild-ID und liefert feste Beispielwerte. Unter 85 % Konfidenz folgt eine simulierte Zweitmeinung. Probier dafür den Cracker aus.</p>
+<p class="notice"><strong>Warum 85 %?</strong> · Das Modell bewertet jedes Bild auf dem Server. Ab 85 % Konfidenz übernehmen wir sein Urteil. Darunter bleibt die Entscheidung offen. Vergleiche den Butterkeks mit dem Lebkuchen. Eine externe KI wird noch nicht aufgerufen.</p>
 </div>
 <div id="roadmap">
 <div class="hero">

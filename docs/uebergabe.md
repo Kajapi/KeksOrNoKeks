@@ -10,7 +10,7 @@ Das [Prüfkonzept](pruefkonzept.md) ordnet die Schritte von der Bildaufnahme bis
 
 ## 3. Ablauf der Demo
 
-Ein Besucher zieht ein Foto ins Prüffeld. Die Website sendet die Bild-ID an n8n. n8n lädt das zugehörige Foto, ruft das lokale Modell auf und holt bei niedriger Konfidenz eine externe KI-Zweitmeinung ein. Die Website soll Ergebnis, Modellkonfidenz, Entscheidungsweg und gegebenenfalls die Begründung anzeigen.
+Ein Klick oder Drag-and-drop sendet die Bild-ID an n8n. Der Workflow lädt das passende JPEG, ruft das interne CPU-Modell auf und liefert Label, Konfidenz und Entscheidungsweg. Die Website misst die Zeit einschließlich Netzwerk. Unter 85 % bleibt das Urteil vorläufig. Die externe Zweitmeinung ist geplant.
 
 ## 4. Technische Entscheidungen
 
@@ -52,6 +52,6 @@ Das Training findet außerhalb des VPS statt. Für die CPU-Inferenz ist ein Tens
 
 Traefik, Nginx, n8n und PostgreSQL laufen auf dem VPS. Der Betreiber hat die Aktivierung des n8n-Lizenzschlüssels bestätigt. Der Schlüssel selbst bleibt außerhalb der Dokumentation.
 
-Die [Simulation](../n8n/simulation.json) ist aktiv. Alle sechs Bild-IDs lieferten die vorgesehenen Antworten, eine unbekannte ID wurde mit HTTP 400 abgewiesen. Im Browser wurden Drag-and-drop, direkter Weg, Zweitmeinung und Zurücksetzen geprüft. Das [Modell v0.1](modell-v0.1.md) wurde in Teachable Machine getestet. Der interne CPU-Container läuft auf dem VPS und hat bei allen sechs Testbildern die Ersturteile aus Teachable Machine reproduziert. Die Anbindung an den aktiven n8n-Workflow steht aus.
+Der [Live-Workflow](../n8n/inference.json) ist aktiv und die [Simulation](../n8n/simulation.json) deaktiviert. Alle sechs Ergebnisse entsprechen dem [direkten Modelltest](modell-v0.1.md). Zwei ungültige Anfragen wurden mit HTTP 400 abgewiesen.
 
 Die [Projektübersicht](../README.md) und die [Roadmap](roadmap.md) dokumentieren den Umsetzungsstand und die nächsten Schritte.

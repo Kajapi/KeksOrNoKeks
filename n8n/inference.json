@@ -1,0 +1,280 @@
+[
+  {
+    "id": "KeksLiveModel001",
+    "name": "KeksOrNoKeks · Bildprüfung v0.1",
+    "active": false,
+    "nodes": [
+      {
+        "name": "Eingang",
+        "id": "707f5b2d-e5ab-49fb-ba5a-b0f56d76d89c",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "keks-v01",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "webhookId": "c8e59628-5fca-4e98-bd4f-c625c2c4d465"
+      },
+      {
+        "name": "Galerie",
+        "id": "25a7eafb-ce59-4f0a-a983-d4dd426df72e",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          220,
+          0
+        ],
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ (() => {\n const ids = ['cracker','cookie','apfel','lebkuchen','butterkeks','donut'];\n const b = $json.body;\n const index = b && Object.keys(b).length === 1 ? ids.indexOf(b.id) : -1;\n return JSON.stringify({index, id: ids[index], file: index < 0 ? '' : '/gallery/Bilderset-v01/Test/Test-0' + (index+1) + '.jpg'});\n})() }}",
+          "options": {}
+        }
+      },
+      {
+        "name": "Bekannte Bild-ID?",
+        "id": "6ad7da15-237b-4142-833f-63cb22bc380e",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          440,
+          0
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "e6765039-88f6-4654-9887-73897840204e",
+                "leftValue": "={{ $json.index }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Unbekannt",
+        "id": "0a19c7fe-4c69-4cb9-a52a-666c3602a57c",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          660,
+          150
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\"error\":\"Ungültige Bild-ID\"}",
+          "options": {
+            "responseCode": 400
+          }
+        }
+      },
+      {
+        "name": "JPEG lesen",
+        "id": "5e49c283-7eb0-461a-835e-b8a0c3b19bd7",
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1,
+        "position": [
+          660,
+          -100
+        ],
+        "parameters": {
+          "operation": "read",
+          "fileSelector": "={{ $json.file }}",
+          "options": {}
+        },
+        "alwaysOutputData": true
+      },
+      {
+        "name": "CPU-Modell v0.1",
+        "id": "747fc7cf-b58e-47d1-82c5-b302e96b9ef8",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          880,
+          -100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "http://classifier:8000/predict",
+          "sendBody": true,
+          "contentType": "binaryData",
+          "inputDataFieldName": "data",
+          "options": {
+            "timeout": 8000
+          }
+        }
+      },
+      {
+        "name": "Mindestens 85 %?",
+        "id": "a9d9940b-43d1-4aa7-9f57-f66d38afa21c",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1100,
+          -100
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "4a3df050-e955-440b-bd21-f00812acdff7",
+                "leftValue": "={{ $json.confidence }}",
+                "rightValue": 0.85,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Direkt",
+        "id": "a3436f1c-03af-4a29-996c-3b5e6d0cdc50",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1340,
+          -220
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {id: $('Galerie').first().json.id, model: 'v0.1', label: $json.label, confidence: $json.confidence, path: 'direct'} }}",
+          "options": {
+            "responseCode": 200
+          }
+        }
+      },
+      {
+        "name": "Zweitmeinung erforderlich",
+        "id": "909caccb-16f5-477f-8022-f83ee7cfa3b5",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1340,
+          40
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {id: $('Galerie').first().json.id, model: 'v0.1', label: $json.label, confidence: $json.confidence, path: 'review'} }}",
+          "options": {
+            "responseCode": 200
+          }
+        }
+      }
+    ],
+    "versionId": "5a701319-f1de-4bb4-afc5-275dc33e6a72",
+    "settings": {
+      "executionOrder": "v1",
+      "saveDataSuccess": "none",
+      "saveDataError": "none"
+    },
+    "connections": {
+      "Eingang": {
+        "main": [
+          [
+            {
+              "node": "Galerie",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Galerie": {
+        "main": [
+          [
+            {
+              "node": "Bekannte Bild-ID?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bekannte Bild-ID?": {
+        "main": [
+          [
+            {
+              "node": "JPEG lesen",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Unbekannt",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "JPEG lesen": {
+        "main": [
+          [
+            {
+              "node": "CPU-Modell v0.1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CPU-Modell v0.1": {
+        "main": [
+          [
+            {
+              "node": "Mindestens 85 %?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mindestens 85 %?": {
+        "main": [
+          [
+            {
+              "node": "Direkt",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Zweitmeinung erforderlich",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  }
+]
