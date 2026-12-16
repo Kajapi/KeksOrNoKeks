@@ -2,7 +2,11 @@
 
 [Zur Projektübersicht](../README.md) · [Installation](installation.md)
 
-Die Leitfrage lautet „Ist auf diesem Foto ein Keks zu sehen?“ Vor dem Training muss das Team festlegen, was als Keks zählt. Ein Cracker ist hier ein bewusst ähnliches Gegenbeispiel. Bei Lebkuchen ist die Zuordnung noch offen. Für Training, Test und Zweitmeinung muss dieselbe Definition gelten.
+Die Leitfrage lautet „Ist auf diesem Foto ein Keks zu sehen?“ Vor dem Training muss das Team festlegen, was als Keks zählt. Ein Cracker ist hier ein bewusst ähnliches Gegenbeispiel. Lebkuchen zählt in dieser Demo auch mit Mandeln oder Zuckerguss zur Klasse „Kein Keks“. Für Training, Test und Zweitmeinung muss dieselbe Definition gelten.
+
+Alle drei Modelle für die [Zweitmeinung](../n8n/review.json) erhalten denselben Auftrag. Der erste Satz beschreibt das sichtbare Motiv. Der zweite erklärt die passende Prüfregel. Bei unklaren Bildern soll das Modell sagen, welches Merkmal es nicht erkennen kann.
+
+> Das Bild zeigt einen Lebkuchen mit Mandeln und Zuckerguss. Nach unseren Prüfregeln zählt Lebkuchen nicht als Keks.
 
 ## Geplanter Ablauf im Vergleich
 
