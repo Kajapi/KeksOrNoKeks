@@ -10,6 +10,12 @@ function line(tag, text) {
   const item = document.createElement(tag);
   item.textContent = text;
   report.append(item);
+  return item;
+}
+
+function showLabel(item, label) {
+  item.textContent = label;
+  item.classList.toggle('negative', label === 'Kein Keks');
 }
 
 const steps = [...document.querySelectorAll('#steps li')];
@@ -21,7 +27,7 @@ function step(i, state, detail) {
   item.dataset.state = state;
   item.querySelector('span').textContent =
     ({done:'✓', busy:'', skip:'–', check:'?', error:'!'})[state] ?? String(i+1);
-  item.querySelector('small').textContent = detail;
+  showLabel(item.querySelector('small'), detail);
 }
 
 function clearSteps() {
@@ -61,7 +67,9 @@ function compare(data) {
   }[data.status];
   step(3, data.status === 'uncertain' ? 'check' : 'done', review.label);
   step(4, state, verdict);
-  line('strong', source + ' · ' + review.label);
+  const secondLabel = document.createElement('em');
+  showLabel(secondLabel, review.label);
+  line('strong', source + ' · ').append(secondLabel);
   line('p', review.reason);
   line('strong', message);
   return verdict;
@@ -97,7 +105,7 @@ async function inspect(tile) {
     report.replaceChildren(photo);
     line('small', name + ' · Modell ' + first.model);
     if (pending) line('span', 'Lokales Ersturteil');
-    line('b', first.label);
+    showLabel(line('b', ''), first.label);
     line('p', score + ' Konfidenz');
     const meter = document.createElement('meter');
     meter.value = first.confidence;

@@ -14,7 +14,7 @@ Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf K
 
 Nach der Bildauswahl siehst du das lokale Urteil und ob es die Schwelle von 85 % erreicht. Blau zeigt den laufenden Schritt, Grün einen abgeschlossenen und ein grauer Strich eine übersprungene Zweitmeinung.
 
-Probiere zuerst den Butterkeks und dann den Lebkuchen. Orange markiert Unsicherheit oder eine offene Entscheidung. Rot zeigt einen Widerspruch oder einen Fehler. Der Text erklärt jeweils den Grund.
+Probiere zuerst den Butterkeks und dann den Lebkuchen. Orange markiert Unsicherheit oder eine offene Entscheidung. Das Urteil „Kein Keks“ steht in Rot. Ein rotes Ausrufezeichen zeigt einen Widerspruch oder einen Fehler. Der Text erklärt jeweils den Grund.
 
 ### Zwei Urteile vergleichen
 
