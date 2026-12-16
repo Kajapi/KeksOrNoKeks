@@ -6,7 +6,7 @@ KeksOrNoKeks zeigt am Beispiel von Keksen, wie eine automatisierte Sichtprüfung
 
 **Stand · Interaktive Simulation** — Die [geschützte Demo](https://keks.deins.digital/) läuft auf dem VPS. Zieh den Cracker ins Prüffeld, um zu sehen, wie eine zweite Beurteilung das Ergebnis ändert. n8n liefert feste Beispielwerte. Bilderkennung und externe KI-Aufrufe folgen später.
 
-[Übergabe](docs/uebergabe.md) · [Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
+[Übergabe](docs/uebergabe.md) · [Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Modelltest v0.1](docs/modell-v0.1.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
 
 ## Zielbild für die echte Bildprüfung
 
@@ -32,10 +32,10 @@ Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg
 | [Website](website/compose.yaml) | Bildergalerie, Prüfung und Roadmap ausliefern | Auf dem VPS aktiv |
 | [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Auf dem VPS aktiv |
 | [Simulation](n8n/simulation.json) | Sechs Bild-IDs prüfen und Beispieldaten liefern | Auf dem VPS aktiv |
-| [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | Code vorhanden, trainiertes Modell fehlt |
+| [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | v0.1 läuft intern, sechs Testbilder auf dem VPS geprüft |
 
 ## Roadmap
 
 Die [Roadmap](docs/roadmap.md) erklärt, wie wir die Qualität messen wollen und wann ein Mensch die Prüfung übernehmen soll. Die [Website](website/index.html) benötigt für die Simulation den n8n-Webhook auf derselben Domain.
 
-Für den Einstieg genügt das [Grundsystem ohne Modell](docs/installation.md). Eigene Trainingsfotos, Modellgewichte und persönlichen Zugangsdaten bleiben lokal.
+Für den Einstieg genügt das [Grundsystem ohne Modell](docs/installation.md). Trainingsfotos, Modellgewichte und Zugangsdaten bleiben außerhalb des Git-Repositorys.
