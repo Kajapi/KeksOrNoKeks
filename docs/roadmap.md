@@ -10,6 +10,12 @@ Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generiert
 
 Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, holen wir eine zweite Meinung ein. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.
 
+### Den Prüfablauf verfolgen
+
+Nach der Bildauswahl siehst du das lokale Urteil und ob es die Schwelle von 85 % erreicht. Blau zeigt den laufenden Schritt, Grün einen abgeschlossenen und ein grauer Strich eine übersprungene Zweitmeinung.
+
+Probiere zuerst den Butterkeks und dann den Lebkuchen. Orange markiert Unsicherheit oder eine offene Entscheidung. Rot zeigt einen Widerspruch oder einen Fehler. Der Text erklärt jeweils den Grund.
+
 ### Zwei Urteile vergleichen
 
 Beim Cracker und beim Lebkuchen prüft Gemma 4 das Bild unabhängig. Bei einem Anfragelimit oder einer Störung fragen wir einmal Nemotron. Fallen beide kostenlosen Dienste aus, kann Gemini 2.5 Flash Lite übernehmen, solange das Kontingent reicht. Die angezeigte Konfidenz gehört immer zum lokalen Modell.

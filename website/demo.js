@@ -12,76 +12,131 @@ function line(tag, text) {
   report.append(item);
 }
 
+const steps = [...document.querySelectorAll('#steps li')];
+const summary = document.querySelector('#summary');
+const percent = new Intl.NumberFormat('de-DE', {style:'percent', minimumFractionDigits:2});
+
+function step(i, state, detail) {
+  const item = steps[i];
+  item.dataset.state = state;
+  item.querySelector('span').textContent =
+    ({done:'✓', busy:'', skip:'–', check:'?', error:'!'})[state] ?? String(i+1);
+  item.querySelector('small').textContent = detail;
+}
+
+function clearSteps() {
+  steps.forEach((_, i) => step(i, 'waiting', 'Ausstehend'));
+  summary.textContent = 'Bereit';
+}
+
+async function request(path, id, timeout) {
+  const response = await fetch(path, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id}), signal:AbortSignal.timeout(timeout)
+  });
+  if (!response.ok) throw Object.assign(new Error(), {status: response.status});
+  const data = await response.json();
+  if (data.id !== id || data.model !== 'v0.1' || !Number.isFinite(data.confidence) ||
+      data.confidence < 0.5 || data.confidence > 1 || !['Keks','Kein Keks'].includes(data.label) ||
+      !['direct','review'].includes(data.path)) throw new Error();
+  return data;
+}
+
+function compare(data) {
+  const review = data.review;
+  if (!review || !['agree','disagree','uncertain'].includes(data.status)) {
+    step(3, 'error', 'Nicht verfügbar');
+    step(4, 'check', 'Manuell prüfen');
+    line('strong', 'Zweitmeinung nicht verfügbar');
+    line('p', data.issue === 'limit' ? 'Anfragelimit erreicht. Bitte manuell prüfen.' : 'Das Ersturteil bleibt offen. Bitte manuell prüfen.');
+    return 'Prüfung offen';
+  }
+  const source = review.model?.includes('nemotron') ? 'Nemotron 3.5 Super VL'
+    : review.model?.includes('gemini') ? 'Gemini 2.5 Flash Lite'
+    : review.model?.includes('gemma') ? 'Gemma 4 31B' : 'Zweitmeinung';
+  const [state, verdict, message] = {
+    agree: ['done', 'Bestätigt', 'Beide Modelle stimmen überein'],
+    disagree: ['error', 'Widerspruch', 'Widerspruch · Manuell prüfen'],
+    uncertain: ['check', 'Manuell prüfen', 'Zweitmeinung unklar · Manuell prüfen']
+  }[data.status];
+  step(3, data.status === 'uncertain' ? 'check' : 'done', review.label);
+  step(4, state, verdict);
+  line('strong', source + ' · ' + review.label);
+  line('p', review.reason);
+  line('strong', message);
+  return verdict;
+}
+
 async function inspect(tile) {
   if (busy || !tile) return;
   busy = true;
+  clearSteps();
   idle.hidden = true;
   reset.hidden = true;
-  for (const button of tiles) button.setAttribute('aria-pressed', String(button === tile));
+  for (const button of tiles) {
+    button.setAttribute('aria-pressed', String(button === tile));
+    button.setAttribute('aria-disabled', 'true');
+  }
   const photo = tile.querySelector('.photo').cloneNode();
+  const id = tile.dataset.id;
+  const name = tile.textContent.trim();
+  step(0, 'done', name);
+  step(1, 'busy', 'Prüft …');
+  summary.textContent = 'Lokale Prüfung läuft';
   report.replaceChildren(photo);
   line('p', 'Das Modell prüft das Bild …');
-  const id = tile.dataset.id;
-  const waiting = setTimeout(() => {
-    report.replaceChildren(photo);
-    line('p', 'Die Prüfung läuft noch. Bei niedriger Konfidenz fragen wir über OpenRouter nach einer Zweitmeinung.');
-  }, 1300);
+  if (matchMedia('(max-width:760px)').matches) document.querySelector('.process').scrollIntoView({block:'start'});
+  const start = performance.now();
+  let first;
   try {
-    const start = performance.now();
-    const response = await fetch('/webhook/keks', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({id}),
-      signal: AbortSignal.timeout(53000)
-    });
-    clearTimeout(waiting);
+    first = await request('/webhook/keks-v01', id, 12000);
+    const pending = first.path === 'review';
+    const score = percent.format(first.confidence);
+    step(1, 'done', first.label);
+    step(2, pending ? 'check' : 'done', score + (pending ? ' < 85 %' : ' ≥ 85 %'));
     report.replaceChildren(photo);
-    if (response.status === 429) return line('p', 'Kurze Pause – bitte in einigen Sekunden erneut versuchen.');
-    if (response.status === 401) return line('p', 'Bitte lade die Seite neu und melde dich an.');
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    const ms = Math.round(performance.now() - start);
-    if (data.id !== id || data.model !== 'v0.1' || !Number.isFinite(data.confidence) ||
-        data.confidence < 0.5 || data.confidence > 1 || !['Keks', 'Kein Keks'].includes(data.label) ||
-        !['direct', 'review'].includes(data.path)) throw new Error();
-    const pending = data.path === 'review';
-    const percent = new Intl.NumberFormat('de-DE', {style:'percent', minimumFractionDigits:2});
-    line('small', tile.textContent.trim() + ' · Modell ' + data.model);
+    line('small', name + ' · Modell ' + first.model);
     if (pending) line('span', 'Lokales Ersturteil');
-    line('b', data.label);
-    line('p', percent.format(data.confidence) + ' Konfidenz');
+    line('b', first.label);
+    line('p', score + ' Konfidenz');
     const meter = document.createElement('meter');
-    meter.min = 0;
-    meter.max = 1;
-    meter.value = data.confidence;
+    meter.value = first.confidence;
     meter.setAttribute('aria-label', 'Konfidenz');
     report.append(meter);
     if (!pending) {
+      step(3, 'skip', 'Übersprungen');
+      step(4, 'done', 'Direkt entschieden');
+      summary.textContent = 'Direkt entschieden';
       line('strong', 'Direkte Entscheidung');
-    } else if (data.review && ['agree', 'disagree', 'uncertain'].includes(data.status)) {
-      const source = data.review.model?.includes('nemotron') ? 'Nemotron 3.5 Super VL'
-        : data.review.model?.includes('gemini') ? 'Gemini 2.5 Flash Lite'
-        : data.review.model?.includes('gemma') ? 'Gemma 4 31B' : 'Zweitmeinung';
-      line('strong', source + ' · ' + data.review.label);
-      line('p', data.review.reason);
-      line('strong', {
-        agree: 'Beide Modelle stimmen überein',
-        disagree: 'Widerspruch · Manuell prüfen',
-        uncertain: 'Zweitmeinung unklar · Manuell prüfen'
-      }[data.status]);
     } else {
-      line('strong', 'Zweitmeinung nicht verfügbar');
-      line('p', data.issue === 'limit' ? 'Anfragelimit erreicht. Bitte manuell prüfen.' : 'Das Ersturteil bleibt offen. Bitte manuell prüfen.');
+      step(3, 'busy', 'Angefordert …');
+      summary.textContent = 'Zweitmeinung angefordert';
+      // Der zweite Workflow prüft die Eskalation selbst anhand der Bild-ID.
+      const result = await request('/webhook/keks', id, 53000);
+      if (result.path !== first.path || result.label !== first.label ||
+          Math.abs(result.confidence - first.confidence) > 0.00001) throw new Error();
+      summary.textContent = compare(result);
     }
-    line('small', 'Prüfzeit inkl. Netzwerk: ' + ms + ' ms');
-  } catch {
-    report.replaceChildren(photo);
-    line('p', 'Keine gültige Antwort von n8n. Bitte versuche es erneut.');
+  } catch (error) {
+    if (first) {
+      step(3, 'error', 'Nicht verfügbar');
+      step(4, 'check', 'Manuell prüfen');
+      line('strong', 'Zweitmeinung fehlt · Manuell prüfen');
+    } else {
+      report.replaceChildren(photo);
+      step(1, 'error', 'Keine Antwort');
+      for (const i of [2,3,4]) step(i, 'skip', 'Entfällt');
+    }
+    summary.textContent = first ? 'Prüfung offen' : 'Prüfung abgebrochen';
+    line('p', error.status === 429 ? 'Anfragelimit erreicht. Bitte kurz warten.'
+      : error.status === 401 ? 'Bitte neu anmelden.' : 'Keine gültige Antwort. Bitte erneut versuchen.');
   } finally {
-    clearTimeout(waiting);
+    const elapsed = Math.round(performance.now()-start) + ' ms';
+    summary.textContent += ' · ' + elapsed;
+    line('small', 'Prüfzeit inkl. Netzwerk: ' + elapsed);
     busy = false;
+    for (const button of tiles) button.removeAttribute('aria-disabled');
     reset.hidden = false;
-    if (matchMedia('(max-width:760px)').matches) zone.scrollIntoView({block:'nearest'});
   }
 }
 
@@ -110,6 +165,7 @@ reset.addEventListener('click', () => {
   selected?.focus();
   for (const tile of tiles) tile.removeAttribute('aria-pressed');
   report.replaceChildren();
+  clearSteps();
   reset.hidden = true;
   idle.hidden = false;
 });

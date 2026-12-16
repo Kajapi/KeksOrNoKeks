@@ -14,7 +14,7 @@ Dir['*/compose.yaml'].sort.each do |path|
 end
 routes = YAML.safe_load(File.read('traefik/dynamic/routes.yaml')).fetch('http')
 # Keine öffentliche Demo-Route darf die Anmeldung umgehen.
-%w[website inspect].each do |name|
+%w[website inspect localCheck].each do |name|
   router = routes.fetch('routers').fetch(name)
   abort "HTTPS oder Anmeldung fehlt bei #{name}" unless router['tls'] &&
     router['entryPoints'] == ['websecure'] && router.fetch('middlewares').include?('demoAuth')
@@ -22,6 +22,7 @@ end
 auth = routes.fetch('middlewares').fetch('demoAuth').fetch('basicAuth')
 abort 'Passwortschutz prüfen' unless auth['usersFile'] == '/run/secrets/demo.htpasswd' && auth['removeHeader'] == true
 limit = routes.fetch('middlewares').fetch('limit').fetch('rateLimit')
+local_limit = routes.fetch('middlewares').fetch('pageLimit').fetch('rateLimit')
 size = routes['middlewares']['small'].fetch('buffering').fetch('maxRequestBodyBytes')
 body = <<~MD
   # Technische Referenz
@@ -42,9 +43,11 @@ body = <<~MD
 
   #{keys.uniq.sort.map { |key| "- `#{key}`" }.join("\n")}
 
-  ## Passwortgeschützter Webhook
+  ## Passwortgeschützte Webhooks
 
-  Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben durchschnittlich #{limit.fetch('average')} Anfragen pro #{limit.fetch('period')} mit einer kurzfristigen Spitze von #{limit.fetch('burst')} Anfragen. Der Anfrageinhalt darf höchstens #{size} Byte umfassen.
+  Für die Website und `POST /webhook/keks-v01` gilt pro IP ein Mittel von #{local_limit.fetch('average')} Anfragen pro #{local_limit.fetch('period')} mit einer Spitze von #{local_limit.fetch('burst')} Anfragen.
+
+  Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben für `POST /webhook/keks` pro IP durchschnittlich #{limit.fetch('average')} Anfragen pro #{limit.fetch('period')} mit einer kurzfristigen Spitze von #{limit.fetch('burst')} Anfragen. Der Anfrageinhalt darf höchstens #{size} Byte umfassen.
 MD
 if ARGV == ['--check']
   abort 'Referenz veraltet. Bitte ruby scripts/docs.rb ausführen.' unless File.exist?(target) && File.read(target) == body

@@ -76,6 +76,7 @@ Den Beispielhost ersetzen. Die ersten drei Aufrufe müssen jeweils HTTP 401 lief
 site=https://keks.example.org
 curl -I "$site/"
 curl -I "$site/style.css"
+curl -i -X POST "$site/webhook/keks-v01"
 curl -i -X POST "$site/webhook/keks"
 curl -I -u demo "$site/"
 ~~~
@@ -135,7 +136,7 @@ sh stack n8n exec -T n8n node --input-type=module < scripts/test-workflow.mjs
 
 ### Unabhängige Zweitmeinung aktivieren
 
-Der zuvor getestete Workflow bleibt als lokale Vergleichsmöglichkeit erhalten. Der öffentliche POST auf `/webhook/keks` geht nach Anmeldung intern an `/webhook/keks-review`. Dazu einen Bearer-Auth-Zugang in n8n mit dem OpenRouter-Schlüssel speichern. Dem [Startskript](../scripts/start-review.sh) nur die n8n-ID des Zugangs übergeben. Es ersetzt den Platzhalter in der Importkopie, veröffentlicht den [Workflow](../n8n/review.json) und startet n8n kurz neu. Vor einem erneuten Import Änderungen aus dem Editor sichern.
+Der erste Workflow muss aktiv bleiben. Die Website ruft ihn über `POST /webhook/keks-v01` auf und zeigt sein Ergebnis sofort an. Nur unter 85 % fordert sie die Zweitmeinung an. Der zweite Workflow wertet dasselbe Bild erneut lokal aus und prüft den Schwellwert selbst. Der öffentliche POST auf `/webhook/keks` geht nach Anmeldung intern an `/webhook/keks-review`. Dazu einen Bearer-Auth-Zugang in n8n mit dem OpenRouter-Schlüssel speichern. Dem [Startskript](../scripts/start-review.sh) nur die n8n-ID des Zugangs übergeben. Es ersetzt den Platzhalter in der Importkopie, veröffentlicht den [Workflow](../n8n/review.json) und startet n8n kurz neu. Vor einem erneuten Import Änderungen aus dem Editor sichern.
 
 ~~~sh
 sh scripts/start-review.sh CREDENTIAL_ID
@@ -145,7 +146,7 @@ Bei mindestens 85 % entscheidet das CPU-Modell direkt. Bei geringerer Konfidenz 
 
 Der [Zähler](../model/app/quota.py) reserviert vor jedem bezahlten Versuch ein Byte unter exklusiver Dateisperre. Die Dateigröße entspricht den verbrauchten Versuchen, einschließlich Fehlern und Funktionstests. Maximal 100 insgesamt auf dieser Instanz, ohne automatische Erneuerung. Die Begrenzung gilt für den Workflow, nicht für andere Anwendungen desselben OpenRouter-Kontos. Die Datei bei Wiederherstellungen nie auf einen früheren Stand zurücksetzen.
 
-Traefik begrenzt den Webhook auf 1024 Byte und pro Quell-IP im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Bei Nichtverfügbarkeit bleibt das lokale Urteil sichtbar und eine manuelle Prüfung wird empfohlen.
+Traefik begrenzt beide Anfragen auf jeweils 1024 Byte und die Zweitmeinung pro Quell-IP auf im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Bei Nichtverfügbarkeit bleibt das lokale Urteil sichtbar und eine manuelle Prüfung wird empfohlen.
 
 ## Betrieb
 

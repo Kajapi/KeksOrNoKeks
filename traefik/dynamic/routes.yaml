@@ -13,6 +13,13 @@ http:
       middlewares: [pageLimit, demoAuth, privateCache]
       service: site
       tls: {certResolver: le}
+    localCheck:
+      rule: 'Host(`{{ env "SITE_HOST" }}`) && Path(`/webhook/keks-v01`) && Method(`POST`)'
+      priority: 1000
+      entryPoints: [websecure]
+      middlewares: [pageLimit, demoAuth, privateCache, small]
+      service: workflow
+      tls: {certResolver: le}
     inspect:
       rule: 'Host(`{{ env "SITE_HOST" }}`) && Path(`/webhook/keks`) && Method(`POST`)'
       priority: 1000
@@ -37,7 +44,7 @@ http:
       rateLimit:
         average: 60
         period: 1m
-        burst: 10
+        burst: 20
     admin:
       ipAllowList:
         sourceRange: ['{{ env "ADMIN_CIDR" }}']

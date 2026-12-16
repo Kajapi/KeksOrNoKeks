@@ -12,6 +12,22 @@
 <h1>Keks oder <em>kein Keks?</em></h1>
 <p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
 </div>
+<div class="process">
+<div class="process-head"><strong>Prüfablauf</strong><output id="summary">Bereit</output></div>
+<ol id="steps" aria-label="Prüfablauf">
+
+<li><span aria-hidden="true">1</span><strong>Bildauswahl</strong><small>Ausstehend</small></li>
+
+<li><span aria-hidden="true">2</span><strong>Lokales Modell</strong><small>Ausstehend</small></li>
+
+<li><span aria-hidden="true">3</span><strong>Schwellwert</strong><small>Ausstehend</small></li>
+
+<li><span aria-hidden="true">4</span><strong>Zweitmeinung</strong><small>Ausstehend</small></li>
+
+<li><span aria-hidden="true">5</span><strong>Entscheidung</strong><small>Ausstehend</small></li>
+
+</ol>
+</div>
 <div class="bench">
 <div class="tiles" aria-label="Bildergalerie" role="group">
 
@@ -62,6 +78,11 @@
 <details open>
 <summary><b>Sechs Bilder live prüfen</b><span>Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generierten Bildern trainiert. Die sechs Bilder der Galerie waren beim Training nicht dabei.</span></summary>
 <p>Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, holen wir eine zweite Meinung ein. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.</p>
+</details>
+
+<details open>
+<summary><b>Den Prüfablauf verfolgen</b><span>Nach der Bildauswahl siehst du das lokale Urteil und ob es die Schwelle von 85 % erreicht. Blau zeigt den laufenden Schritt, Grün einen abgeschlossenen und ein grauer Strich eine übersprungene Zweitmeinung.</span></summary>
+<p>Probiere zuerst den Butterkeks und dann den Lebkuchen. Orange markiert Unsicherheit oder eine offene Entscheidung. Rot zeigt einen Widerspruch oder einen Fehler. Der Text erklärt jeweils den Grund.</p>
 </details>
 
 <details open>

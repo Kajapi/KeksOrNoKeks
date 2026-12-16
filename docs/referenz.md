@@ -25,6 +25,8 @@ Die Compose-Projekte verwenden folgende Variablen aus der lokalen `.env`.
 - `POSTGRES_PASSWORD`
 - `SITE_HOST`
 
-## Passwortgeschützter Webhook
+## Passwortgeschützte Webhooks
 
-Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben durchschnittlich 10 Anfragen pro 1m mit einer kurzfristigen Spitze von 3 Anfragen. Der Anfrageinhalt darf höchstens 1024 Byte umfassen.
+Für die Website und `POST /webhook/keks-v01` gilt pro IP ein Mittel von 60 Anfragen pro 1m mit einer Spitze von 20 Anfragen.
+
+Die [Traefik-Regeln](../traefik/dynamic/routes.yaml) erlauben für `POST /webhook/keks` pro IP durchschnittlich 10 Anfragen pro 1m mit einer kurzfristigen Spitze von 3 Anfragen. Der Anfrageinhalt darf höchstens 1024 Byte umfassen.

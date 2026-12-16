@@ -10,7 +10,7 @@ Das [Prüfkonzept](pruefkonzept.md) ordnet die Schritte von der Bildaufnahme bis
 
 ## 3. Ablauf der Demo
 
-Ein Klick oder Drag-and-drop sendet die Bild-ID an n8n. Der Workflow lädt das passende JPEG, ruft das interne CPU-Modell auf und liefert Label, Konfidenz und Entscheidungsweg. Die Website misst die Zeit einschließlich Netzwerk. Unter 85 % bleibt das Urteil vorläufig. Die externe Zweitmeinung läuft über OpenRouter. Nach Gemma und Nemotron ist ein begrenzter Gemini-Ersatz möglich.
+Ein Klick oder Drag-and-drop sendet die Bild-ID an n8n. Der Workflow lädt das passende JPEG, ruft das interne CPU-Modell auf und liefert Label, Konfidenz und Entscheidungsweg. Die Website misst die Zeit einschließlich Netzwerk. Die fünf Schritte zeigen den aktuellen Stand. Unter 85 % bleibt das Urteil vorläufig. Ein zweiter Workflow prüft die Bild-ID und die Konfidenz erneut. Die externe Zweitmeinung läuft über OpenRouter. Nach Gemma und Nemotron ist ein begrenzter Gemini-Ersatz möglich.
 
 ## 4. Technische Entscheidungen
 
@@ -23,7 +23,7 @@ Als Zielsystem ist ein Hostinger KVM 2 mit zwei vCPU, 8 GB RAM und Ubuntu 26.04 
 | Ziel | Routing im Repository |
 | --- | --- |
 | Editor-Domain | n8n auf Port 5678, auf die konfigurierte Admin-IP beschränkt |
-| Website-Domain, POST auf `/webhook/keks` | Passwortgeschützter Zugriff auf n8n mit Größen- und Ratenlimit |
+| Website-Domain, POST auf `/webhook/keks-v01` und `/webhook/keks` | Passwortgeschützter Zugriff auf n8n mit Größen- und Ratenlimit |
 | Website-Domain, GET und HEAD | Passwortgeschützter Website-Container |
 | Prüfmodell und Datenbank | Keine öffentliche Route |
 
@@ -52,6 +52,6 @@ Das Training findet außerhalb des VPS statt. Für die CPU-Inferenz ist ein Tens
 
 Traefik, Nginx, n8n und PostgreSQL laufen auf dem VPS. Der Betreiber hat die Aktivierung des n8n-Lizenzschlüssels bestätigt. Der Schlüssel selbst bleibt außerhalb der Dokumentation.
 
-Der [Live-Workflow](../n8n/review.json) ist aktiv und die [Simulation](../n8n/simulation.json) deaktiviert. Alle sechs Ergebnisse entsprechen dem [direkten Modelltest](modell-v0.1.md). Zwei ungültige Anfragen wurden mit HTTP 400 abgewiesen.
+[Erstprüfung](../n8n/inference.json) und [Zweitmeinung](../n8n/review.json) sind aktiv und die [Simulation](../n8n/simulation.json) deaktiviert. Alle sechs Ergebnisse entsprechen dem [direkten Modelltest](modell-v0.1.md). Zwei ungültige Anfragen wurden mit HTTP 400 abgewiesen.
 
 Die [Projektübersicht](../README.md) und die [Roadmap](roadmap.md) dokumentieren den Umsetzungsstand und die nächsten Schritte.

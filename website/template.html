@@ -12,6 +12,14 @@
 <h1>Keks oder <em>kein Keks?</em></h1>
 <p>Zieh ein Bild ins Prüffeld oder tippe es an.</p>
 </div>
+<div class="process">
+<div class="process-head"><strong>Prüfablauf</strong><output id="summary">Bereit</output></div>
+<ol id="steps" aria-label="Prüfablauf">
+<% ['Bildauswahl', 'Lokales Modell', 'Schwellwert', 'Zweitmeinung', 'Entscheidung'].each_with_index do |title,i| %>
+<li><span aria-hidden="true"><%= i+1 %></span><strong><%= title %></strong><small>Ausstehend</small></li>
+<% end %>
+</ol>
+</div>
 <div class="bench">
 <div class="tiles" aria-label="Bildergalerie" role="group">
 <% %w[cracker cookie apfel lebkuchen butterkeks donut].zip(%w[Cracker Schokokeks Apfel Lebkuchen Butterkeks Donut]).each_with_index do |(id,name),i| %>

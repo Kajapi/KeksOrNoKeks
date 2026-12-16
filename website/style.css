@@ -77,3 +77,36 @@ header strong{font-size:16px;gap:4px}
 #report strong{display:block;margin:10px 0}
 #report meter{display:block;width:100%;height:14px;accent-color:#6842ba}
 #report span{font-size:14px;margin:6px 0}
+
+/* Die Ziffern, Symbole und Texte ergänzen die Statusfarben. */
+.process{margin-bottom:28px;padding:18px 22px 22px;border:1px solid #ded5c7;border-radius:20px;background:#fffefb}
+.process-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#summary{font-size:14px;font-weight:600;color:#6140a7;text-align:right}
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;margin:16px 0 0;gap:12px}
+#steps li{--ink:#6d6673;--tint:#eeeaf0;position:relative;font-size:15px;line-height:1.35}
+#steps li:not(:last-child):after{content:"";position:absolute;top:15px;left:40px;right:-4px;height:2px;background:var(--tint)}
+#steps span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:750;color:var(--ink);background:var(--tint);margin:0 0 9px}
+#steps small{display:block;color:var(--ink);font-weight:550;margin-top:3px;overflow-wrap:anywhere}
+#steps [data-state=done]{--ink:#13654c;--tint:#d4f0e2}
+#steps [data-state=busy]{--ink:#2356a9;--tint:#deeaff}
+#steps [data-state=busy] span{border:3px solid #abc8fa;border-top-color:#2356a9;animation:rotate 1s linear infinite}
+#steps [data-state=check]{--ink:#905100;--tint:#ffe6b5}
+#steps [data-state=error]{--ink:#a3283d;--tint:#ffdae0}
+#steps [data-state=skip] strong{color:#706879}
+#steps [data-state=skip] span{background:none;border:1px dashed #aaa2a9}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#steps [data-state=busy] span{animation:none}}
+@media(max-width:760px){
+  #demo{display:flex;flex-direction:column}
+  .bench{display:contents}
+  .intro{order:0}
+  .tiles{order:1}
+  .process{order:2;margin:20px 0 14px;padding:14px}
+  #zone{order:3}
+  .notice{order:4}
+  #steps{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  #steps li{display:grid;grid-template-columns:25px 1fr 1fr;align-items:center;gap:6px;font-size:14px}
+  #steps span{width:24px;height:24px;margin:0}
+  #steps small{text-align:right;margin:0}
+  #steps li:not(:last-child):after{left:11px;width:2px;top:26px;height:6px}
+}
