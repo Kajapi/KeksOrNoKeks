@@ -10,6 +10,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     volumes:
       - ./export:/export:ro
+      - ../secrets/review-quota:/quota
     networks: [inference]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]

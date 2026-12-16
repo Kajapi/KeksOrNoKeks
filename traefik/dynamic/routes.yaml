@@ -23,7 +23,7 @@ http:
   middlewares:
     modelPath:
       replacePath:
-        path: /webhook/keks-v01
+        path: /webhook/keks-review
     demoAuth:
       basicAuth:
         realm: KeksOrNoKeks

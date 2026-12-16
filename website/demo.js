@@ -22,14 +22,19 @@ async function inspect(tile) {
   report.replaceChildren(photo);
   line('p', 'Das Modell prüft das Bild …');
   const id = tile.dataset.id;
+  const waiting = setTimeout(() => {
+    report.replaceChildren(photo);
+    line('p', 'Die Prüfung läuft noch. Bei niedriger Konfidenz fragen wir über OpenRouter nach einer Zweitmeinung.');
+  }, 1300);
   try {
     const start = performance.now();
     const response = await fetch('/webhook/keks', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({id}),
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(53000)
     });
+    clearTimeout(waiting);
     report.replaceChildren(photo);
     if (response.status === 429) return line('p', 'Kurze Pause – bitte in einigen Sekunden erneut versuchen.');
     if (response.status === 401) return line('p', 'Bitte lade die Seite neu und melde dich an.');
@@ -42,7 +47,7 @@ async function inspect(tile) {
     const pending = data.path === 'review';
     const percent = new Intl.NumberFormat('de-DE', {style:'percent', minimumFractionDigits:2});
     line('small', tile.textContent.trim() + ' · Modell ' + data.model);
-    if (pending) line('span', 'Vorläufiges Urteil');
+    if (pending) line('span', 'Lokales Ersturteil');
     line('b', data.label);
     line('p', percent.format(data.confidence) + ' Konfidenz');
     const meter = document.createElement('meter');
@@ -51,12 +56,29 @@ async function inspect(tile) {
     meter.value = data.confidence;
     meter.setAttribute('aria-label', 'Konfidenz');
     report.append(meter);
-    line('strong', pending ? 'Zweitmeinung erforderlich' : 'Direkte Entscheidung');
+    if (!pending) {
+      line('strong', 'Direkte Entscheidung');
+    } else if (data.review && ['agree', 'disagree', 'uncertain'].includes(data.status)) {
+      const source = data.review.model?.includes('nemotron') ? 'Nemotron 3.5 Super VL'
+        : data.review.model?.includes('gemini') ? 'Gemini 2.5 Flash Lite'
+        : data.review.model?.includes('gemma') ? 'Gemma 4 31B' : 'Zweitmeinung';
+      line('strong', source + ' · ' + data.review.label);
+      line('p', data.review.reason);
+      line('strong', {
+        agree: 'Beide Modelle stimmen überein',
+        disagree: 'Widerspruch · Manuell prüfen',
+        uncertain: 'Zweitmeinung unklar · Manuell prüfen'
+      }[data.status]);
+    } else {
+      line('strong', 'Zweitmeinung nicht verfügbar');
+      line('p', data.issue === 'limit' ? 'Anfragelimit erreicht. Bitte manuell prüfen.' : 'Das Ersturteil bleibt offen. Bitte manuell prüfen.');
+    }
     line('small', 'Prüfzeit inkl. Netzwerk: ' + ms + ' ms');
   } catch {
     report.replaceChildren(photo);
     line('p', 'Keine gültige Antwort von n8n. Bitte versuche es erneut.');
   } finally {
+    clearTimeout(waiting);
     busy = false;
     reset.hidden = false;
     if (matchMedia('(max-width:760px)').matches) zone.scrollIntoView({block:'nearest'});

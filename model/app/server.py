@@ -1,4 +1,5 @@
 import json
+from quota import reserve
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -58,6 +59,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {})
 
     def do_POST(self):
+        if self.path == "/reserve-review":
+            return self.reply(200, {"allowed": reserve()})
         if self.path != "/predict":
             return self.reply(404, {})
         try:

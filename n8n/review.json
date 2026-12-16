@@ -1,0 +1,691 @@
+[
+  {
+    "id": "KeksReviewV01001",
+    "name": "KeksOrNoKeks · Bildprüfung mit Gemma",
+    "active": false,
+    "nodes": [
+      {
+        "name": "Eingang",
+        "id": "d0e9a886-f8c9-4b6b-aadc-b498e4b9a2dd",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "keks-review",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "webhookId": "42ce7fba-284a-4086-9577-0e98d91782fa"
+      },
+      {
+        "name": "Galerie",
+        "id": "d41da518-5aaa-456c-a530-a7be6b8120b8",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          220,
+          0
+        ],
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ (() => {\n const ids = ['cracker','cookie','apfel','lebkuchen','butterkeks','donut'];\n const b = $json.body;\n const index = b && Object.keys(b).length === 1 ? ids.indexOf(b.id) : -1;\n return JSON.stringify({index, id: ids[index], file: index < 0 ? '' : '/gallery/Bilderset-v01/Test/Test-0' + (index+1) + '.jpg'});\n})() }}",
+          "options": {}
+        }
+      },
+      {
+        "name": "Bekannte Bild-ID?",
+        "id": "e4886388-3aa7-4b61-8335-c83398090e05",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          440,
+          0
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "e6765039-88f6-4654-9887-73897840204e",
+                "leftValue": "={{ $json.index }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Unbekannt",
+        "id": "f37df167-e5da-4917-9b48-a13f0c008ca9",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          660,
+          150
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "{\"error\":\"Ungültige Bild-ID\"}",
+          "options": {
+            "responseCode": 400
+          }
+        }
+      },
+      {
+        "name": "JPEG lesen",
+        "id": "f05082ab-b998-464f-b61a-96a2bb1ea51e",
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1,
+        "position": [
+          660,
+          -100
+        ],
+        "parameters": {
+          "operation": "read",
+          "fileSelector": "={{ $json.file }}",
+          "options": {}
+        },
+        "alwaysOutputData": true
+      },
+      {
+        "name": "CPU-Modell v0.1",
+        "id": "e95648e4-47f8-46e1-aefe-289e3bfa1cfd",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          880,
+          -100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "http://classifier:8000/predict",
+          "sendBody": true,
+          "contentType": "binaryData",
+          "inputDataFieldName": "data",
+          "options": {
+            "timeout": 8000
+          }
+        }
+      },
+      {
+        "name": "Mindestens 85 %?",
+        "id": "e1354ca2-21b3-432c-9c71-ff0549c66758",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1100,
+          -100
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "4a3df050-e955-440b-bd21-f00812acdff7",
+                "leftValue": "={{ $json.confidence }}",
+                "rightValue": 0.85,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Direkt",
+        "id": "40be2c18-626f-4b93-8173-bf7b0853d4ab",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1340,
+          -220
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {id: $('Galerie').first().json.id, model: 'v0.1', label: $json.label, confidence: $json.confidence, path: 'direct'} }}",
+          "options": {
+            "responseCode": 200
+          }
+        }
+      },
+      {
+        "name": "Prüfbild abrufen",
+        "id": "5b59f999-80e2-4829-9afc-892bbb440e29",
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1,
+        "position": [
+          1340,
+          60
+        ],
+        "parameters": {
+          "operation": "read",
+          "fileSelector": "={{ $('Galerie').first().json.file }}",
+          "options": {}
+        }
+      },
+      {
+        "name": "Bild codieren",
+        "id": "475bfa9c-c821-46f2-8179-f3f7f88a0cd2",
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1,
+        "position": [
+          1560,
+          60
+        ],
+        "parameters": {
+          "operation": "binaryToPropery",
+          "binaryPropertyName": "data",
+          "destinationKey": "image",
+          "options": {}
+        }
+      },
+      {
+        "name": "Gemma 4 · OpenRouter",
+        "id": "2f7e9647-f73f-4afc-a86d-9b84c066c56c",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1780,
+          60
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://openrouter.ai/api/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ {\n  \"model\": \"google/gemma-4-31b-it:free\",\n  \"temperature\": 0,\n  \"max_tokens\": 200,\n  \"reasoning\": {\n    \"enabled\": false\n  },\n  \"response_format\": {\n    \"type\": \"json_object\"\n  },\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Du prüfst ein einzelnes Lebensmittel anhand des Bildes. Als Keks zählen süße, flache, knusprige Kekse wie Butterkekse, Schokocookies, Spekulatius und Doppelkekse. Salzige Cracker, Knäckebrot, Lebkuchen (auch mit Zuckerguss oder Mandeln), Donuts, Brot, Muffins und Obst zählen als Kein Keks. Bei unklarer Zuordnung antworte Unklar. Gib nur ein JSON-Objekt mit label (Keks, Kein Keks oder Unklar) und reason (ein kurzer deutscher Satz mit sichtbaren Merkmalen, maximal 200 Zeichen) zurück.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": 'data:image/jpeg;base64,' + $json.image\n          }\n        }\n      ]\n    }\n  ]\n} }}",
+          "options": {
+            "timeout": 12000,
+            "redirect": {
+              "redirect": {
+                "followRedirects": false
+              }
+            },
+            "response": {
+              "response": {
+                "neverError": true,
+                "fullResponse": true
+              }
+            }
+          }
+        },
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "OPENROUTER_ID",
+            "name": "OpenRouter-KeksOrNoKeks"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "name": "Urteile vergleichen",
+        "id": "afd1ed91-9bb3-4296-8833-134ed28af5da",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3340,
+          300
+        ],
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ (() => {\n const cpu = $('CPU-Modell v0.1').first().json;\n const result = {id:$('Galerie').first().json.id, model:'v0.1', label:cpu.label, confidence:cpu.confidence, path:'review', status:'unavailable'};\n const code = $json.statusCode;\n if (code !== 200) return JSON.stringify({...result, issue:code===429?'limit':code===401||code===403?'auth':code===404?'model':code===402?'quota':'service'});\n try {\n   const choice = $json.body.choices[0];\n   const answer = JSON.parse(choice.message.content);\n   if (choice.finish_reason !== 'stop' || !['Keks','Kein Keks','Unklar'].includes(answer.label) || typeof answer.reason !== 'string' || !answer.reason.trim() || answer.reason.length > 300) throw new Error();\n   result.review = {model:$json.body.model, label:answer.label, reason:answer.reason.trim()};\n   result.status = answer.label==='Unklar' ? 'uncertain' : answer.label===cpu.label ? 'agree' : 'disagree';\n } catch (err) { result.issue = 'format'; }\n return JSON.stringify(result);\n})() }}",
+          "options": {}
+        }
+      },
+      {
+        "name": "Vergleich senden",
+        "id": "876709a7-af9c-4020-9bf6-83637eaf65bf",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          3560,
+          300
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {
+            "responseCode": 200
+          }
+        }
+      },
+      {
+        "name": "Gratisdienst ausgefallen?",
+        "id": "7b98f484-5cb6-42dc-82ea-6c8009c6a19a",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2000,
+          60
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "1babbc0e-fff2-46bc-a54e-9f9a8788e564",
+                "leftValue": "={{ [408,429,500,502,503,504,0].includes(Number($json.statusCode || 0)) ? 1 : 0 }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Nemotron · kostenloser Ersatz",
+        "id": "c0b0f176-cfe7-4b71-9778-1720b1d435dc",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2220,
+          40
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://openrouter.ai/api/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ {\n  \"model\": \"nvidia/nemotron-3.5-super-vl:free\",\n  \"temperature\": 0,\n  \"max_tokens\": 200,\n  \"reasoning\": {\n    \"enabled\": false\n  },\n  \"response_format\": {\n    \"type\": \"json_object\"\n  },\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Du prüfst ein einzelnes Lebensmittel anhand des Bildes. Als Keks zählen süße, flache, knusprige Kekse wie Butterkekse, Schokocookies, Spekulatius und Doppelkekse. Salzige Cracker, Knäckebrot, Lebkuchen (auch mit Zuckerguss oder Mandeln), Donuts, Brot, Muffins und Obst zählen als Kein Keks. Bei unklarer Zuordnung antworte Unklar. Gib nur ein JSON-Objekt mit label (Keks, Kein Keks oder Unklar) und reason (ein kurzer deutscher Satz mit sichtbaren Merkmalen, maximal 200 Zeichen) zurück.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": 'data:image/jpeg;base64,' + $('Bild codieren').first().json.image\n          }\n        }\n      ]\n    }\n  ]\n} }}",
+          "options": {
+            "timeout": 12000,
+            "redirect": {
+              "redirect": {
+                "followRedirects": false
+              }
+            },
+            "response": {
+              "response": {
+                "neverError": true,
+                "fullResponse": true
+              }
+            }
+          }
+        },
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "OPENROUTER_ID",
+            "name": "OpenRouter-KeksOrNoKeks"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "name": "Beide Gratisdienste ausgefallen?",
+        "id": "d300b005-3010-4639-a6a4-b4214e87f68b",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2440,
+          40
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "48c4192e-9b24-4428-b1f2-a7e303957f70",
+                "leftValue": "={{ [408,429,500,502,503,504,0].includes(Number($json.statusCode || 0)) ? 1 : 0 }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "89b8d49a-1e86-484b-8897-2fc60f4093f4",
+        "name": "Versuch reservieren",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2660,
+          40
+        ],
+        "parameters": {
+          "url": "http://classifier:8000/reserve-review",
+          "method": "POST",
+          "options": {
+            "timeout": 3000
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "name": "Kontingent frei?",
+        "id": "0bc7db6d-6d06-425f-b076-18e539244061",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2880,
+          40
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "0eec04f6-fb9c-4ab0-a358-cde322f803e0",
+                "leftValue": "={{ $json.allowed === true ? 1 : 0 }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "name": "Gemini 2.5 Flash Lite",
+        "id": "cbf72e62-6fe2-46d3-8dfe-7e1876da50e0",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          3100,
+          40
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://openrouter.ai/api/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBearerAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ {\n  \"model\": \"google/gemini-2.5-flash-lite\",\n  \"provider\": { \"allow_fallbacks\": false }, \"temperature\": 0,\n  \"max_tokens\": 200,\n  \"reasoning\": {\n    \"enabled\": false\n  },\n  \"response_format\": {\n    \"type\": \"json_object\"\n  },\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Du prüfst ein einzelnes Lebensmittel anhand des Bildes. Als Keks zählen süße, flache, knusprige Kekse wie Butterkekse, Schokocookies, Spekulatius und Doppelkekse. Salzige Cracker, Knäckebrot, Lebkuchen (auch mit Zuckerguss oder Mandeln), Donuts, Brot, Muffins und Obst zählen als Kein Keks. Bei unklarer Zuordnung antworte Unklar. Gib nur ein JSON-Objekt mit label (Keks, Kein Keks oder Unklar) und reason (ein kurzer deutscher Satz mit sichtbaren Merkmalen, maximal 200 Zeichen) zurück.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": 'data:image/jpeg;base64,' + $('Bild codieren').first().json.image\n          }\n        }\n      ]\n    }\n  ]\n} }}",
+          "options": {
+            "timeout": 12000,
+            "redirect": {
+              "redirect": {
+                "followRedirects": false
+              }
+            },
+            "response": {
+              "response": {
+                "neverError": true,
+                "fullResponse": true
+              }
+            }
+          }
+        },
+        "credentials": {
+          "httpBearerAuth": {
+            "id": "OPENROUTER_ID",
+            "name": "OpenRouter-KeksOrNoKeks"
+          }
+        },
+        "onError": "continueRegularOutput"
+      }
+    ],
+    "versionId": "d494e287-912e-4931-a231-fb0bcc1da2ab",
+    "settings": {
+      "executionOrder": "v1",
+      "saveDataSuccess": "none",
+      "saveDataError": "none"
+    },
+    "connections": {
+      "Eingang": {
+        "main": [
+          [
+            {
+              "node": "Galerie",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Galerie": {
+        "main": [
+          [
+            {
+              "node": "Bekannte Bild-ID?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bekannte Bild-ID?": {
+        "main": [
+          [
+            {
+              "node": "JPEG lesen",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Unbekannt",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "JPEG lesen": {
+        "main": [
+          [
+            {
+              "node": "CPU-Modell v0.1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CPU-Modell v0.1": {
+        "main": [
+          [
+            {
+              "node": "Mindestens 85 %?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mindestens 85 %?": {
+        "main": [
+          [
+            {
+              "node": "Direkt",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Prüfbild abrufen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prüfbild abrufen": {
+        "main": [
+          [
+            {
+              "node": "Bild codieren",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Bild codieren": {
+        "main": [
+          [
+            {
+              "node": "Gemma 4 · OpenRouter",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gemma 4 · OpenRouter": {
+        "main": [
+          [
+            {
+              "node": "Gratisdienst ausgefallen?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Urteile vergleichen": {
+        "main": [
+          [
+            {
+              "node": "Vergleich senden",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Nemotron · kostenloser Ersatz": {
+        "main": [
+          [
+            {
+              "node": "Beide Gratisdienste ausgefallen?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gratisdienst ausgefallen?": {
+        "main": [
+          [
+            {
+              "node": "Nemotron · kostenloser Ersatz",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Urteile vergleichen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Beide Gratisdienste ausgefallen?": {
+        "main": [
+          [
+            {
+              "node": "Versuch reservieren",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Urteile vergleichen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Versuch reservieren": {
+        "main": [
+          [
+            {
+              "node": "Kontingent frei?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Kontingent frei?": {
+        "main": [
+          [
+            {
+              "node": "Gemini 2.5 Flash Lite",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Urteile vergleichen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gemini 2.5 Flash Lite": {
+        "main": [
+          [
+            {
+              "node": "Urteile vergleichen",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    }
+  }
+]

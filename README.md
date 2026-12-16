@@ -4,7 +4,7 @@
 
 KeksOrNoKeks zeigt am Beispiel von Keksen, wie eine automatisierte Sichtprüfung mit Grenzfällen umgehen kann. Ein Schokokeks ist ein einfacher Test. Bei einem Cracker zeigt sich, ob der Klassifikator die entscheidenden Unterschiede gelernt hat.
 
-**Stand · Live-Bildprüfung v0.1** — Die [geschützte Demo](https://keks.deins.digital/) wertet jedes der sechs Testbilder auf dem VPS aus. Probier Butterkeks und Lebkuchen. Ab 85 % übernimmt n8n das Modellurteil. Darunter bleibt die Entscheidung offen. Der externe Dienst ist noch nicht angebunden.
+**Stand · Live-Bildprüfung v0.1** — Die [geschützte Demo](https://keks.deins.digital/) wertet jedes der sechs Testbilder auf dem VPS aus. Probier Butterkeks und Lebkuchen. Ab 85 % übernimmt n8n das Modellurteil. Darunter holt n8n über OpenRouter eine unabhängige Zweitmeinung ein. Bei Widerspruch, unklarer Antwort oder Ausfall empfiehlt die Demo eine manuelle Prüfung.
 
 [Übergabe](docs/uebergabe.md) · [Installation](docs/installation.md) · [Prüfkonzept](docs/pruefkonzept.md) · [Modelltest v0.1](docs/modell-v0.1.md) · [Technische Referenz](docs/referenz.md) · [Dokumentation pflegen](CONTRIBUTING.md)
 
@@ -17,12 +17,12 @@ flowchart TD
     G[Galerie] -->|Bild-ID| N[n8n]
     N -->|Foto| M[Lokales Prüfmodell]
     M --> S{Konfidenz hoch genug?}
-    S -->|Ja| R[Ergebnis anzeigen und speichern]
+    S -->|Ja| R[Ergebnis anzeigen]
     S -->|Nein| L[LLM mit Bild und Prüfauftrag]
     L -->|Zweitmeinung mit Begründung| R
 ```
 
-Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg zeigen. So bleibt auch bei einer abweichenden Zweitmeinung nachvollziehbar, was das lokale Modell erkannt hat.
+Die Oberfläche zeigt die ursprüngliche Modellkonfidenz, den Entscheidungsweg und die Prüfzeit. So bleibt auch bei einer abweichenden Zweitmeinung nachvollziehbar, was das lokale Modell erkannt hat.
 
 ## Was bereits im Repository liegt
 
@@ -31,7 +31,7 @@ Die Oberfläche soll die ursprüngliche Modellkonfidenz und den Entscheidungsweg
 | [Traefik](traefik/dynamic/routes.yaml) | HTTPS, Passwortschutz für Demo und Webhook, IP-Freigabe für Editor | Auf dem VPS aktiv |
 | [Website](website/compose.yaml) | Bildergalerie, Prüfung und Roadmap ausliefern | Auf dem VPS aktiv |
 | [n8n und Postgres](n8n/compose.yaml) | Abläufe ausführen und n8n-Daten speichern | Auf dem VPS aktiv |
-| [Workflow](n8n/inference.json) | Bild-ID prüfen, JPEG auswerten lassen und Entscheidung treffen | Auf dem VPS aktiv |
+| [Workflow](n8n/review.json) | Bild-ID prüfen, JPEG auswerten lassen und Entscheidung treffen | Auf dem VPS aktiv |
 | [Prüfserver](model/app/server.py) | Bilder zuschneiden, normalisieren und mit TensorFlow Lite auswerten | v0.1 läuft intern, sechs Testbilder auf dem VPS geprüft |
 
 ## Roadmap

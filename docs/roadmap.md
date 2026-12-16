@@ -8,23 +8,23 @@ Wie wird aus der Frage „Keks oder kein Keks?“ eine nachvollziehbare Qualitä
 
 Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generierten Bildern trainiert. Die sechs Bilder der Galerie waren beim Training nicht dabei.
 
-Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, bleibt das Urteil offen. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.
+Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, holen wir eine zweite Meinung ein. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.
+
+### Zwei Urteile vergleichen
+
+Beim Cracker und beim Lebkuchen prüft Gemma 4 das Bild unabhängig. Bei einem Anfragelimit oder einer Störung fragen wir einmal Nemotron. Fallen beide kostenlosen Dienste aus, kann Gemini 2.5 Flash Lite übernehmen, solange das Kontingent reicht. Die angezeigte Konfidenz gehört immer zum lokalen Modell.
+
+Sind sich beide Modelle einig? Bei Widerspruch, unklarer Antwort oder Ausfall empfehlen wir eine manuelle Prüfung. Die angezeigte Prüfzeit umfasst auch die Wartezeit auf die externe Antwort.
 
 ## Als Nächstes
-
-### Eine zweite Meinung einholen
-
-Beim Cracker und beim Lebkuchen bleibt das Modell unter dem Schwellwert. Hier soll ein zweites Modell das Bild begutachten und sein Urteil erklären.
-
-Wir wollen vergleichen, ob die zweite Meinung den Fehler beim Lebkuchen korrigiert und die richtige Einschätzung des Crackers bestätigt. Noch geht kein Bild an einen externen Dienst.
-
-## Geplant
 
 ### Mit echten Fotos testen
 
 Wie gut funktioniert das Modell unter anderen Lichtverhältnissen und mit neuen Motiven?
 
 Wir testen mit eigenen Aufnahmen und halten Trainingsbilder und Testbilder getrennt. Sechs synthetische Beispiele reichen für eine erste Demo, aber nicht für eine belastbare Aussage zur Trefferquote im Alltag.
+
+## Geplant
 
 ### Qualität messen
 

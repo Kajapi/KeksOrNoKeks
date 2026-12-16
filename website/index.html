@@ -38,7 +38,7 @@
 <button type="button" hidden id="reset">Zurücksetzen</button>
 </div>
 </div>
-<p class="notice"><strong>Warum 85 %?</strong> · Das Modell bewertet jedes Bild auf dem Server. Ab 85 % Konfidenz übernehmen wir sein Urteil. Darunter bleibt die Entscheidung offen. Vergleiche den Butterkeks mit dem Lebkuchen. Eine externe KI wird noch nicht aufgerufen.</p>
+<p class="notice"><strong>Warum 85 %?</strong> · Das Modell bewertet jedes Bild auf dem Server. Ab 85 % Konfidenz übernehmen wir sein Urteil. Darunter geht das Galeriebild mit den Prüfregeln über OpenRouter an Gemma 4. Bei Überlastung kann Nemotron übernehmen. Fallen beide Dienste aus, steht begrenzt Gemini bereit. Keines der Modelle sieht das Ersturteil.</p>
 </div>
 <div id="roadmap">
 <div class="hero">
@@ -61,7 +61,12 @@
 
 <details open>
 <summary><b>Sechs Bilder live prüfen</b><span>Das Modell v0.1 läuft auf der CPU unseres Servers. Es wurde mit 20 KI-generierten Bildern trainiert. Die sechs Bilder der Galerie waren beim Training nicht dabei.</span></summary>
-<p>Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, bleibt das Urteil offen. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.</p>
+<p>Das Modell erkennt fünf der sechs Motive richtig. Beim Lebkuchen tippt es auf Keks. Wir zählen ihn zu „Kein Keks“. Weil die Konfidenz unter 85 % liegt, holen wir eine zweite Meinung ein. Die angezeigte Prüfzeit umfasst den Weg vom Browser über n8n zum Modell und zurück.</p>
+</details>
+
+<details open>
+<summary><b>Zwei Urteile vergleichen</b><span>Beim Cracker und beim Lebkuchen prüft Gemma 4 das Bild unabhängig. Bei einem Anfragelimit oder einer Störung fragen wir einmal Nemotron. Fallen beide kostenlosen Dienste aus, kann Gemini 2.5 Flash Lite übernehmen, solange das Kontingent reicht. Die angezeigte Konfidenz gehört immer zum lokalen Modell.</span></summary>
+<p>Sind sich beide Modelle einig? Bei Widerspruch, unklarer Antwort oder Ausfall empfehlen wir eine manuelle Prüfung. Die angezeigte Prüfzeit umfasst auch die Wartezeit auf die externe Antwort.</p>
 </details>
 
 </div></section>
@@ -69,18 +74,13 @@
 <section><h2>Als Nächstes</h2><div>
 
 <details>
-<summary><b>Eine zweite Meinung einholen</b><span>Beim Cracker und beim Lebkuchen bleibt das Modell unter dem Schwellwert. Hier soll ein zweites Modell das Bild begutachten und sein Urteil erklären.</span></summary>
-<p>Wir wollen vergleichen, ob die zweite Meinung den Fehler beim Lebkuchen korrigiert und die richtige Einschätzung des Crackers bestätigt. Noch geht kein Bild an einen externen Dienst.</p>
+<summary><b>Mit echten Fotos testen</b><span>Wie gut funktioniert das Modell unter anderen Lichtverhältnissen und mit neuen Motiven?</span></summary>
+<p>Wir testen mit eigenen Aufnahmen und halten Trainingsbilder und Testbilder getrennt. Sechs synthetische Beispiele reichen für eine erste Demo, aber nicht für eine belastbare Aussage zur Trefferquote im Alltag.</p>
 </details>
 
 </div></section>
 
 <section><h2>Geplant</h2><div>
-
-<details>
-<summary><b>Mit echten Fotos testen</b><span>Wie gut funktioniert das Modell unter anderen Lichtverhältnissen und mit neuen Motiven?</span></summary>
-<p>Wir testen mit eigenen Aufnahmen und halten Trainingsbilder und Testbilder getrennt. Sechs synthetische Beispiele reichen für eine erste Demo, aber nicht für eine belastbare Aussage zur Trefferquote im Alltag.</p>
-</details>
 
 <details>
 <summary><b>Qualität messen</b><span>Wie oft verbessert die zweite Meinung das Ergebnis? Dafür vergleichen wir beide Urteile mit einer vorab festgelegten Lösung.</span></summary>

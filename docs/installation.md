@@ -84,6 +84,15 @@ Diese Prüfung gilt für die über Traefik bereitgestellte Website. Eine lokale 
 
 ## 4. CPU-Modell ergänzen
 
+Der Zähler für bezahlte Zweitmeinungen liegt außerhalb von Git in `secrets/review-quota/attempts`. Nur bei der Ersteinrichtung und nach ausdrücklicher Freigabe für 100 Versuche anlegen. Beim Umzug die bestehende Datei mitnehmen. Ohne Datei bleiben bezahlte Aufrufe gesperrt.
+
+~~~sh
+if [ ! -e secrets/review-quota ]; then
+  sudo install -d -m 700 -o 10001 -g 10001 secrets/review-quota
+  sudo install -m 600 -o 10001 -g 10001 /dev/null secrets/review-quota/attempts
+fi
+~~~
+
 In Teachable Machine ein Standard-Bildprojekt mit den Klassen **Keks** und **Kein Keks** als TensorFlow Lite Floating Point exportieren. Die Dateien unter diesen Namen ablegen, bei Bedarf umbenennen. Die Reihenfolge der Klassen im Export beibehalten.
 
 - `model/export/model.tflite`
@@ -124,9 +133,19 @@ Sobald n8n wieder bereit ist, den [Integrationstest](../scripts/test-workflow.mj
 sh stack n8n exec -T n8n node --input-type=module < scripts/test-workflow.mjs
 ~~~
 
-Der Browser sendet beispielsweise `{"id":"cracker"}` an `/webhook/keks`. Traefik leitet den POST nach der Anmeldung an `/webhook/keks-v01` weiter. n8n ordnet die sechs IDs festen Dateinummern zu, schickt das JPEG zum Modell und vergleicht die ungerundete Konfidenz mit 0,85. Bei `review` ist die Entscheidung offen. Es gibt keinen externen Aufruf. Bei HTTP 429 zunächst einige Sekunden warten.
+### Unabhängige Zweitmeinung aktivieren
 
-Traefik lässt auf dem Website-Host nach Anmeldung den genannten POST mit maximal 1024 Byte zu. Pro Quell-IP gelten im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Das begrenzt die Kosten nicht zuverlässig. Vor Aktivierung der externen API ein globales Aufruflimit im Workflow ergänzen.
+Der zuvor getestete Workflow bleibt als lokale Vergleichsmöglichkeit erhalten. Der öffentliche POST auf `/webhook/keks` geht nach Anmeldung intern an `/webhook/keks-review`. Dazu einen Bearer-Auth-Zugang in n8n mit dem OpenRouter-Schlüssel speichern. Dem [Startskript](../scripts/start-review.sh) nur die n8n-ID des Zugangs übergeben. Es ersetzt den Platzhalter in der Importkopie, veröffentlicht den [Workflow](../n8n/review.json) und startet n8n kurz neu. Vor einem erneuten Import Änderungen aus dem Editor sichern.
+
+~~~sh
+sh scripts/start-review.sh CREDENTIAL_ID
+~~~
+
+Bei mindestens 85 % entscheidet das CPU-Modell direkt. Bei geringerer Konfidenz sendet n8n das Galerie-JPEG und die Prüfregeln ohne Ersturteil oder Dateinamen an OpenRouter. Der Workflow probiert zuerst `google/gemma-4-31b-it:free`, dann bei HTTP 408, 429, 500, 502, 503, 504 oder fehlendem HTTP-Status einmal `nvidia/nemotron-3.5-super-vl:free`. Nur bei einem weiteren solchen Fehler und erfolgreicher Reservierung folgt einmal `google/gemini-2.5-flash-lite`. Zeitlimit je Modell 12 Sekunden, maximal 200 Ausgabetoken. Inhaltliche Uneinigkeit und unklare Antworten führen zu keiner kostenpflichtigen Eskalation.
+
+Der [Zähler](../model/app/quota.py) reserviert vor jedem bezahlten Versuch ein Byte unter exklusiver Dateisperre. Die Dateigröße entspricht den verbrauchten Versuchen, einschließlich Fehlern und Funktionstests. Maximal 100 insgesamt auf dieser Instanz, ohne automatische Erneuerung. Die Begrenzung gilt für den Workflow, nicht für andere Anwendungen desselben OpenRouter-Kontos. Die Datei bei Wiederherstellungen nie auf einen früheren Stand zurücksetzen.
+
+Traefik begrenzt den Webhook auf 1024 Byte und pro Quell-IP im Mittel zehn Anfragen pro Minute mit bis zu drei unmittelbar hintereinander. Bei Nichtverfügbarkeit bleibt das lokale Urteil sichtbar und eine manuelle Prüfung wird empfohlen.
 
 ## Betrieb
 
